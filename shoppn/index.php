@@ -49,9 +49,9 @@ $useSidebar  = is_admin() && file_exists($sidebarFile);
 		</p>
 		<h1>SHOPPN by Elisa.</h1>
 
-		<?php if (!is_admin()): ?>
-			<a href="views/products.php">Explore our shop &rarr;</a>
-		<?php endif; ?>
+		<?php if (is_logged_in() && !is_admin()): ?>
+	<a href="views/products.php">Explore our shop &rarr;</a>
+	<?php endif; ?>
 	</section>
 
 <?php if ($useSidebar): ?>

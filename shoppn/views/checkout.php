@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
@@ -70,7 +69,7 @@ if (empty($items)) {
 
         <section class="co-delivery">
             <h2>Delivery Details</h2>
-            <form method="POST" action="../actions/place_order_action.php">
+            <form method="POST" action="payment.php">
                 <label for="name">Full Name</label>
                 <input type="text" id="name" name="name" required>
 
@@ -83,7 +82,7 @@ if (empty($items)) {
                 <label for="address">Delivery Address</label>
                 <textarea id="address" name="address" rows="3" required></textarea>
 
-                <button type="submit">Place Order</button>
+                <button type="submit">Proceed to Payment</button>
             </form>
         </section>
 

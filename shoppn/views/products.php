@@ -106,8 +106,11 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
         <div class="shop-right">
             <a href="cart.php" class="cart-link" aria-label="Cart">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
-                (<?= (int)$cartCount; ?>) · GH₵ <?= number_format($cartTotal, 2); ?>
+                (<?= (int)$cartCount; ?>) &middot; GH&#8373; <?= number_format($cartTotal, 2); ?>
             </a>
+            <?php if (is_logged_in()): ?>
+                <a href="../logout.php">Logout</a>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -124,7 +127,7 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
                 <a href="products.php?brand=<?= (int)$product['product_brand']; ?>"><?= htmlspecialchars($product['brand_name']); ?></a>
             </p>
             <h1 class="sp-title"><?= htmlspecialchars($product['product_title']); ?></h1>
-            <div class="sp-bar">GH₵ <?= number_format($product['product_price'], 2); ?></div>
+            <div class="sp-bar">GH&#8373; <?= number_format($product['product_price'], 2); ?></div>
 
             <form class="sp-buy" method="post" action="../actions/add_to_cart_action.php">
                 <input type="hidden" name="pro_id" value="<?= (int)$product['product_id']; ?>">
@@ -193,7 +196,7 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
 >
                 <p class="pc-brand"><?= htmlspecialchars($p['brand_name']); ?></p>
                 <p class="pc-title"><?= htmlspecialchars($p['product_title']); ?></p>
-                <p class="pc-price">GH₵ <?= number_format($p['product_price'], 2); ?></p>
+                <p class="pc-price">GH&#8373; <?= number_format($p['product_price'], 2); ?></p>
             </a>
         <?php endforeach; ?>
     </div>

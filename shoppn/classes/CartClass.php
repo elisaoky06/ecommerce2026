@@ -45,4 +45,47 @@ class CartClass extends Database {
         if ($new_qty < 1) return false;
         return $this->execute("UPDATE cart SET qty = ? WHERE p_id = ? AND ip_add = ?", [$new_qty, $product_id, $ip]);
     }
+
+        public function processPayment($customer_id, $ip, $reference, $amount) {
+        $conn = $this->getConnection();
+        try {
+            $conn->beginTransaction();
+
+            $invoice =  mt_rand(100000, 999999);
+
+            if (!$this->execute(
+                "INSERT INTO orders (customer_id, invoice_no, order_date, order_status)
+                 VALUES (?, ?, CURDATE(), 'paid')",
+                [$customer_id, $invoice]
+            )) throw new Exception('Order insert failed');
+            $order_id = (int)$conn->lastInsertId();
+
+            if (!$this->execute(
+                "INSERT INTO orderdetails (order_id, product_id, qty)
+                 SELECT ?, p_id, qty FROM cart WHERE ip_add = ?",
+                [$order_id, $ip]
+            )) throw new Exception('Order details insert failed');
+
+            if (!$this->execute("DELETE FROM cart WHERE ip_add = ?", [$ip]))
+                throw new Exception('Cart clear failed');
+
+            $conn->commit();
+            return $order_id;
+        } catch (Exception $e) {
+            if ($conn->inTransaction()) $conn->rollBack();
+             return false;
+        }
+    }
+
+    public function getOrderById($order_id) {
+        return $this->fetchAll(
+            "SELECT o.order_id, o.invoice_no, o.order_date, o.order_status, o.customer_id,
+                    od.qty, p.product_title, p.product_price
+             FROM orders o
+             JOIN orderdetails od ON od.order_id = o.order_id
+             JOIN products p ON p.product_id = od.product_id
+             WHERE o.order_id = ?",
+            [$order_id]
+        );
+    }
 }
