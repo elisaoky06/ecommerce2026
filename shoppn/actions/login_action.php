@@ -9,7 +9,7 @@ require_once "../controllers/CustomerController.php";
 
 // Sessions store login state across page loads, so we need one started
 // before we can write anything into $_SESSION below.
-session_start();
+require_once __DIR__ . "/../core/core.php";
 
 // Tell the browser the response body will be JSON, not HTML
 header("Content-Type: application/json");

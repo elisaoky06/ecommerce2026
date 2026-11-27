@@ -5,7 +5,7 @@ require_once __DIR__ . '/../controllers/CartController.php';
 if (session_status() === PHP_SESSION_NONE) session_start();
 
 if (!isset($_SESSION['customer_id'])) {
-    header('Location: login.php');
+    header('Location: login.php?next=checkout.php');
     exit;
 }
 
@@ -76,6 +76,12 @@ if (empty($items)) {
       email: '<?= htmlspecialchars($email) ?>',
       amount: <?= (int) round($total * 100) ?>,
       currency: 'GHS',
+      // Read back by actions/paystack_webhook.php (it has no session).
+      metadata: <?= json_encode([
+          'customer_id' => (int)$_SESSION['customer_id'],
+          'ip'          => $ip,
+          'delivery'    => $_SESSION['checkout'],
+      ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
       callback: function (response) {
         window.location = '../actions/process_payment_action.php?ref=' + response.reference;
       },

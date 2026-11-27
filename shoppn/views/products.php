@@ -5,6 +5,7 @@ error_reporting(E_ALL);
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/ProductController.php";
 require_once __DIR__ . "/../controllers/CartController.php";
+require_once __DIR__ . "/../controllers/ReviewController.php";
 
 $controller = new ProductController();
 $cartCtl    = new CartController();
@@ -21,18 +22,26 @@ $product = null;
 if ($proId > 0) {
     $product = $controller->getProductById($proId);
     if (!$product) { header("Location: products.php"); exit; }
+    $reviewCtl     = new ReviewController();
+    $ratingSummary = $reviewCtl->getRatingSummary($proId);
+    $reviews       = $reviewCtl->getReviewsForProduct($proId);
 }
 
-// Size options by category name
-$sizes = [];
-if ($product) {
-    $cat = strtolower($product['cat_name']);
+// Star string for a 0-5 rating, e.g. 3.6 => ★★★★☆
+function stars($n) { $n = (int)round($n); return str_repeat('★', $n) . str_repeat('☆', 5 - $n); }
+
+// Size options by category name (empty array = no size needed)
+function sizes_for($catName) {
+    $cat = strtolower($catName);
     if (preg_match('/shoe|sneaker|sandal|heel|boot|slipper|footwear/', $cat)) {
-        $sizes = ['36','37','38','39','40','41','42','43','44','45'];
-    } elseif (preg_match('/cloth|dress|shirt|top|trouser|pant|jacket|skirt|wear|apparel/', $cat)) {
-        $sizes = ['XS','S','M','L','XL','XXL'];
+        return ['36','37','38','39','40','41','42','43','44','45'];
     }
+    if (preg_match('/cloth|dress|shirt|top|trouser|pant|jacket|skirt|wear|apparel/', $cat)) {
+        return ['XS','S','M','L','XL','XXL'];
+    }
+    return [];
 }
+$sizes = $product ? sizes_for($product['cat_name']) : [];
 
 $categories = $controller->getAllCategories();
 $brands     = $controller->getAllBrands();
@@ -54,6 +63,16 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
     .shop-top .shop-right { justify-self: end; display: flex; gap: 28px; }
     .cart-link { display: inline-flex; align-items: center; gap: 8px; }
     .cart-link svg { width: 22px; height: 22px; }
+    .shop-top .shop-right { align-items: center; }
+    .acct { position: relative; }
+    .acct summary { list-style: none; display: flex; cursor: pointer; color: #0a0a0a; }
+    .acct summary::-webkit-details-marker { display: none; }
+    .acct summary svg { width: 22px; height: 22px; }
+    .acct summary:hover, .acct[open] summary { color: #b89b6a; }
+    .acct-menu { position: absolute; right: 0; top: calc(100% + 14px); z-index: 20; min-width: 200px; display: flex; flex-direction: column; padding: 8px 0; background: #fff; border: 1px solid #d8d3c8; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .acct-menu a, .acct-name { padding: 12px 20px; white-space: nowrap; }
+    .acct-name { font-size: 11px; color: #6f6a60; border-bottom: 1px solid #d8d3c8; margin-bottom: 4px; }
+    .acct-menu a:hover { background: #f0ede6; color: #0a0a0a; }
 
     .cart-msg { margin: -32px 0 32px; padding: 14px 18px; background: #0a0a0a; color: #fff; font-size: 13px; letter-spacing: 0.04em; }
     .cart-msg a { color: #b89b6a; }
@@ -69,6 +88,14 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
     .product-card { display: block; color: inherit; text-decoration: none; }
     .product-card img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #fff; margin-bottom: 16px; transition: opacity 0.2s; }
     .product-card:hover img { opacity: 0.88; }
+    .product-card a { color: inherit; text-decoration: none; }
+    .pc-media { position: relative; overflow: hidden; margin-bottom: 16px; }
+    .pc-media img { margin-bottom: 0; }
+    .quick-add-form { margin: 0; }
+    .quick-add { position: absolute; left: 12px; right: 12px; bottom: 12px; display: block; box-sizing: border-box; margin: 0; padding: 14px; background: #0a0a0a; color: #fff !important; border: 0; font: 500 12px 'DM Sans', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; cursor: pointer; opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s; }
+    .quick-add:hover { background: #b89b6a; color: #fff; }
+    .product-card:hover .quick-add, .quick-add:focus { opacity: 1; transform: none; }
+    @media (hover: none) { .quick-add { opacity: 1; transform: none; } }
     .product-card p { margin: 0; }
     .pc-brand { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #6f6a60; }
     .pc-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1.2; margin: 4px 0 !important; }
@@ -94,6 +121,14 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
     .sp-buy .qty-box { display: inline-flex; align-items: center; border: 1px solid #0a0a0a; margin-bottom: 24px; }
     .sp-buy .qty-btn { width: 40px; height: 40px; padding: 0; background: transparent; color: #0a0a0a; font-size: 18px; letter-spacing: 0; }
     .sp-buy .qty-input { width: 48px; height: 40px; border: 0; text-align: center; background: transparent; padding: 0; }
+    .sp-rating { margin: 0; font-size: 14px; color: #6f6a60; }
+    .sp-rating a { color: inherit; }
+    .stars { color: #b89b6a; letter-spacing: 2px; font-size: 16px; }
+    .sp-reviews { margin-top: 40px; }
+    .sp-reviews h4 { margin: 0 0 16px; padding-top: 20px; border-top: 1px solid #d8d3c8; font-size: 12px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+    .review { padding: 16px 0; border-bottom: 1px solid #d8d3c8; }
+    .review p { margin: 6px 0 0; line-height: 1.7; white-space: pre-line; }
+    .review small { font-size: 12px; letter-spacing: 0.08em; color: #6f6a60; }
     @media (max-width: 800px) { .sp { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -109,10 +144,24 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
                 (<?= (int)$cartCount; ?>) &middot; GH&#8373; <?= number_format($cartTotal, 2); ?>
             </a>
             <?php if (is_logged_in()): ?>
-                <a href="../logout.php">Logout</a>
+                <details class="acct">
+                    <summary aria-label="My account" title="My account">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                    </summary>
+                    <div class="acct-menu">
+                        <span class="acct-name"><?= htmlspecialchars($_SESSION['customer_name'] ?? 'My account'); ?></span>
+                        <a href="account/my_account.php">My Orders</a>
+                        <a href="../logout.php">Logout</a>
+                    </div>
+                </details>
             <?php endif; ?>
         </div>
     </div>
+
+    <?php if (!empty($_SESSION['cart_msg'])): ?>
+        <div class="cart-msg"><?= $_SESSION['cart_msg']; ?></div>
+        <?php unset($_SESSION['cart_msg']); ?>
+    <?php endif; ?>
 
 <?php if ($product): ?>
 
@@ -127,6 +176,15 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
                 <a href="products.php?brand=<?= (int)$product['product_brand']; ?>"><?= htmlspecialchars($product['brand_name']); ?></a>
             </p>
             <h1 class="sp-title"><?= htmlspecialchars($product['product_title']); ?></h1>
+            <p class="sp-rating">
+                <?php if ($ratingSummary['count'] > 0): ?>
+                    <span class="stars"><?= stars($ratingSummary['avg']); ?></span>
+                    <?= number_format($ratingSummary['avg'], 1); ?> / 5 &middot;
+                    <a href="#reviews"><?= $ratingSummary['count']; ?> review<?= $ratingSummary['count'] === 1 ? '' : 's'; ?></a>
+                <?php else: ?>
+                    <span class="stars"><?= stars(0); ?></span> No reviews yet
+                <?php endif; ?>
+            </p>
             <div class="sp-bar">GH&#8373; <?= number_format($product['product_price'], 2); ?></div>
 
             <form class="sp-buy" method="post" action="../actions/add_to_cart_action.php">
@@ -153,6 +211,22 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
             <div class="sp-desc">
                 <h4>Description</h4>
                 <p><?= htmlspecialchars($product['product_desc']); ?></p>
+            </div>
+
+            <div class="sp-reviews" id="reviews">
+                <h4>Reviews (<?= $ratingSummary['count']; ?>)</h4>
+                <?php if (!$reviews): ?>
+                    <p class="sp-rating">Be the first to review this item after you buy it.</p>
+                <?php endif; ?>
+                <?php foreach ($reviews as $rv): ?>
+                    <div class="review">
+                        <span class="stars"><?= stars($rv['rating']); ?></span>
+                        <small>&nbsp;<?= htmlspecialchars($rv['customer_name']); ?> &middot; <?= htmlspecialchars(date('j M Y', strtotime($rv['created_at']))); ?></small>
+                        <?php if ($rv['comment'] !== null && $rv['comment'] !== ''): ?>
+                            <p><?= htmlspecialchars($rv['comment']); ?></p>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>
@@ -189,15 +263,32 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
 
     <div class="product-grid">
         <?php foreach ($products as $p): ?>
-            <a class="product-card" href="products.php?pro_id=<?= (int)$p['product_id']; ?>">
-                <img
-    src="../images/products/<?= htmlspecialchars(basename($p['product_image'])); ?>"
-    alt="<?= htmlspecialchars($p['product_title']); ?>"
->
-                <p class="pc-brand"><?= htmlspecialchars($p['brand_name']); ?></p>
-                <p class="pc-title"><?= htmlspecialchars($p['product_title']); ?></p>
-                <p class="pc-price">GH&#8373; <?= number_format($p['product_price'], 2); ?></p>
-            </a>
+            <?php $pUrl = 'products.php?pro_id=' . (int)$p['product_id']; ?>
+            <div class="product-card">
+                <div class="pc-media">
+                    <a href="<?= $pUrl; ?>">
+                        <img
+                            src="../images/products/<?= htmlspecialchars(basename($p['product_image'])); ?>"
+                            alt="<?= htmlspecialchars($p['product_title']); ?>"
+                        >
+                    </a>
+                    <?php if (sizes_for($p['cat_name'])): ?>
+                        <a class="quick-add" href="<?= $pUrl; ?>">Choose size</a>
+                    <?php else: ?>
+                        <form class="quick-add-form" method="post" action="../actions/add_to_cart_action.php">
+                            <input type="hidden" name="pro_id" value="<?= (int)$p['product_id']; ?>">
+                            <input type="hidden" name="qty" value="1">
+                            <input type="hidden" name="quick" value="<?= htmlspecialchars($_SERVER['QUERY_STRING'] ?? ''); ?>">
+                            <button type="submit" class="quick-add">Add to bag</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+                <a class="pc-text" href="<?= $pUrl; ?>">
+                    <p class="pc-brand"><?= htmlspecialchars($p['brand_name']); ?></p>
+                    <p class="pc-title"><?= htmlspecialchars($p['product_title']); ?></p>
+                    <p class="pc-price">GH&#8373; <?= number_format($p['product_price'], 2); ?></p>
+                </a>
+            </div>
         <?php endforeach; ?>
     </div>
 
@@ -206,6 +297,16 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
 </div>
 
 <script>
+// Close the account menu when clicking elsewhere or pressing Esc.
+document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.acct[open]').forEach(function (d) {
+        if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+});
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('details.acct[open]').forEach(function (d) { d.removeAttribute('open'); });
+});
+
 document.querySelectorAll('.qty-box').forEach(function (box) {
     var input = box.querySelector('.qty-input');
     box.querySelectorAll('.qty-btn').forEach(function (btn) {

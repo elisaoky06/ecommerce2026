@@ -8,6 +8,8 @@ $links = [
     ['Add Product',       'views/admin/product.php'],
     ['All Products',      'views/all_products.php'],
     ['Customers',         'views/customers.php'],
+    ['Orders',            'views/admin/orders.php'],
+    ['Reviews',           'views/admin/reviews.php'],
     ['View Store',        'views/products.php'],
 ];
 $navName = $_SESSION['customer_name'] ?? 'Admin';

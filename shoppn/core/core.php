@@ -1,9 +1,23 @@
 <?php
 
 ob_start();
-session_start();
 
 define('BASE_URL', '/~elisa.okyere/ECommerce2026/shoppn/');
+
+// The school server hosts many sites on one address, and by default they all share
+// one "PHPSESSID" cookie for the whole server - so another site can wipe our login.
+// Give SHOPPN its own cookie, limited to the shop's folder.
+if (session_status() === PHP_SESSION_NONE) {
+    $onServerPath = strpos($_SERVER['REQUEST_URI'] ?? '', BASE_URL) === 0;
+    session_name('SHOPPNSESSID');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => $onServerPath ? BASE_URL : '/',   // '/' when running locally in XAMPP
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
 
 function is_logged_in()
 {

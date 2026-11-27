@@ -41,8 +41,12 @@
 			
 			<label>Password</label>
 	<input type="password" name="customer_pass" id="customer_pass">
+		</div>
+		<div>
+			<label>Confirm Password</label>
+	<input type="password" name="confirm_pass" id="confirm_pass">
 	<label style="margin-top:10px; text-transform:none; letter-spacing:0; cursor:pointer;">
-		<input type="checkbox" onclick="togglePassword()"> Show password
+		<input type="checkbox" onclick="togglePassword(this)"> Show password
 	</label>
 
 		</div>
@@ -76,6 +80,6 @@
 	<p id="formMessage"></p>
 
 	<!-- Loads the shared JavaScript file that contains registerCustomer() -->
-	<script src="../js/customer.js"></script>
+	<script src="../js/customer.js?v=5"></script>
 </body>
 </html>

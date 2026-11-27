@@ -8,6 +8,7 @@ function registerCustomer() {
 	var name = document.getElementById("customer_name").value.trim();
 	var email = document.getElementById("customer_email").value.trim();
 	var pass = document.getElementById("customer_pass").value.trim();
+	var confirmPass = document.getElementById("confirm_pass").value.trim();
 	var country = document.getElementById("customer_country").value.trim();
 	var city = document.getElementById("customer_city").value.trim();
 	var contact = document.getElementById("customer_contact").value.trim();
@@ -23,7 +24,7 @@ function registerCustomer() {
 	// This is just for a fast, friendly response in the browser - the
 	// server (actions/customer_register_action.php) validates again too,
 	// since client-side checks can always be bypassed.
-	if (!name || !email || !pass || !country || !city || !contact) {
+	if (!name || !email || !pass || !confirmPass || !country || !city || !contact) {
 		messageEl.textContent = "Please fill in all required fields.";
 		return;
 	}
@@ -38,6 +39,12 @@ function registerCustomer() {
 	messageEl.textContent = "Password must be 8+ characters with uppercase, lowercase, a number and a special character (@$!%*?&).";
 	return;
 }
+
+	// Both password boxes must match
+	if (pass !== confirmPass) {
+		messageEl.textContent = "Passwords do not match.";
+		return;
+	}
 
 	// FormData automatically collects every input's name="" and value
 	// from the form, so we don't have to build the request body by hand.
@@ -57,9 +64,12 @@ function registerCustomer() {
 			// Show whatever message the server sent (success or failure)
 			messageEl.textContent = data.message;
 
-			// If it worked, clear the form so it's ready for another entry
+			// If it worked, clear the form and send the user to the login page
 			if (data.success) {
 				document.getElementById("registerForm").reset();
+				setTimeout(function () {
+					window.location.href = "login.php";
+				}, 1200);
 			}
 		})
 		.catch(function () {
@@ -112,7 +122,9 @@ function loginCustomer() {
 			// If login worked, the server has already set the session -
 			// send the browser to the homepage (or account page).
 			if (data.success) {
-				window.location.href = "../index.php";
+				// Go back to the page that asked for login (e.g. checkout.php), otherwise home.
+				var next = new URLSearchParams(window.location.search).get("next");
+				window.location.href = (next && /^[a-z_]+\.php$/.test(next)) ? next : "../index.php";
 			}
 		})
 
@@ -121,9 +133,14 @@ function loginCustomer() {
 		});
 }
 
-function togglePassword() {
-	var field = document.getElementById("customer_pass");
-	field.type = field.type === "password" ? "text" : "password";
+// Shows/hides every password box on the page (Password and Confirm Password
+// on register.php, just Password on login.php). Ticked = visible.
+function togglePassword(checkbox) {
+	var show = checkbox ? checkbox.checked : document.getElementById("customer_pass").type === "password";
+	["customer_pass", "confirm_pass"].forEach(function (id) {
+		var field = document.getElementById(id);
+		if (field) field.type = show ? "text" : "password";
+	});
 }
 
 

@@ -6,6 +6,7 @@
 // and send a response back. It should not contain any SQL itself - that
 // belongs in the model (classes/CustomerClass.php).
 require_once "../controllers/CustomerController.php";
+require_once __DIR__ . "/../functions/mail_functions.php";
 
 // Tell the browser the response body will be JSON, not HTML
 header("Content-Type: application/json");
@@ -42,6 +43,11 @@ if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&
     echo json_encode(["success" => false, "message" => "Password must be 8+ characters with uppercase, lowercase, a number and a special character."]);
     exit;
 }
+if ($pass !== ($_POST['confirm_pass'] ?? '')) {
+    echo json_encode(["success" => false, "message" => "Passwords do not match."]);
+    exit;
+}
+
 // Never store plain-text passwords. password_hash() turns the password
 // into a secure, one-way hash before it ever reaches the database.
 $hashedPass = password_hash($pass, PASSWORD_DEFAULT);
@@ -57,7 +63,12 @@ $result = $controller->insert($name, $email, $hashedPass, $country, $city, $cont
 // Send a JSON response back to the JavaScript that called this file,
 // so it can show a success or failure message to the user.
 if ($result) {
-    echo json_encode(["success" => true, "message" => "Registration successful."]);
+    // Reply to the browser first, then send the welcome email in the background,
+    // so the user isn't kept waiting while Gmail is contacted.
+    send_response_now(json_encode(["success" => true, "message" => "Registration successful."]));
+
+    // A failure is logged to error/error.log and does not affect the registration.
+    send_welcome_email($email, $name);
 } else {
     echo json_encode(["success" => false, "message" => "Registration failed."]);
 }

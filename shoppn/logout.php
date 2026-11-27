@@ -3,7 +3,7 @@
 // This is an "action" file - the endpoint the "Logout" link sends the
 // browser to. It clears the session so is_logged_in() returns false
 // again, then sends the user back to the homepage.
-session_start();
+require_once __DIR__ . "/core/core.php";
 
 // Wipe every value out of the session array.
 $_SESSION = [];

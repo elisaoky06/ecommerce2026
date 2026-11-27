@@ -2,6 +2,12 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 
+// Ask for login before the customer fills in delivery details; they come back here afterwards.
+if (!is_logged_in()) {
+    header('Location: login.php?next=checkout.php');
+    exit;
+}
+
 $cart = new CartController();
 $ip = get_ip();
 
