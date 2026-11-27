@@ -261,3 +261,113 @@ function send_review_request_email(array $rows)
         'Review request (order ' . $o['order_id'] . ')'
     );
 }
+
+// Sent when an item a customer asked about is restocked. $p = StockClass::getStock() row.
+function send_back_in_stock_email($email, $name, array $p)
+{
+    $e     = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+    $link  = site_url('views/products.php?pro_id=' . (int)$p['product_id']);
+    $hello = trim((string)$name) !== '' ? 'Hi ' . $e($name) . ',' : 'Hello,';
+
+    $body = '<p style="margin:0 0 16px;">' . $hello . '</p>
+        <p style="margin:0 0 16px;">Good news &ndash; an item you asked us about is back in stock:</p>
+        <p style="margin:0 0 6px;font-family:Georgia,serif;font-size:24px;">' . $e($p['product_title']) . '</p>
+        <p style="margin:0 0 20px;">GHS ' . number_format((float)$p['product_price'], 2) . '</p>
+        <p style="margin:0 0 16px;">Stock is limited, so grab it before it sells out again.</p>
+        <p style="margin:0 0 24px;">' . email_button($link, 'Shop now') . '</p>
+        <p style="margin:0;color:#6f6a60;font-size:12px;">You are receiving this because you asked to be notified when this item was restocked.</p>';
+
+    return send_shoppn_email(
+        $email, $name,
+        'Back in stock: ' . $p['product_title'],
+        email_layout('Back in stock', $body),
+        $p['product_title'] . " is back in stock at SHOPPN. Shop now: $link",
+        'Back in stock (product ' . (int)$p['product_id'] . ')'
+    );
+}
+
+// Sent when the admin marks an order "shipped" or "delivered". $rows = CartController::getOrderById($order_id)
+function send_order_status_email(array $rows, $status)
+{
+    if (!$rows) return false;
+    $o      = $rows[0];
+    $e      = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+    $name   = $o['delivery_name'] ?: $o['customer_name'];
+    $link   = site_url('views/order_details.php?order_id=' . (int)$o['order_id']);
+    $status = strtolower($status);
+
+    if ($status === 'shipped') {
+        $heading = 'Your order is on its way';
+        $subject = 'Your SHOPPN order #' . (int)$o['order_id'] . ' has shipped';
+        $intro   = 'Good news &ndash; your order #' . (int)$o['order_id'] . ' has been shipped and is on its way to you.';
+    } elseif ($status === 'delivered') {
+        $heading = 'Your order has been delivered';
+        $subject = 'Your SHOPPN order #' . (int)$o['order_id'] . ' has been delivered';
+        $intro   = 'Your order #' . (int)$o['order_id'] . ' has been delivered. We hope you love it!';
+    } else {
+        return false;
+    }
+
+    $items = '';
+    foreach ($rows as $r) {
+        $items .= '<li style="margin:0 0 6px;">' . $e($r['product_title']) . ' &times; ' . (int)$r['qty'] . '</li>';
+    }
+    $address = trim((string)($o['delivery_address'] ?? ''));
+
+    $body = '<p style="margin:0 0 16px;">Hi ' . $e($name) . ',</p>
+        <p style="margin:0 0 16px;">' . $intro . '</p>
+        <ul style="margin:0 0 20px;padding-left:20px;">' . $items . '</ul>'
+        . ($address !== '' ? '<p style="margin:0 0 20px;"><strong>Delivery address:</strong><br>' . nl2br($e($address)) . '</p>' : '')
+        . ($status === 'delivered' ? '<p style="margin:0 0 16px;">Tell other shoppers what you think &ndash; open your order and click <strong>Rate this item</strong>.</p>' : '')
+        . '<p style="margin:0 0 24px;">' . email_button($link, 'View your order') . '</p>';
+
+    return send_shoppn_email(
+        $o['delivery_email'] ?: $o['customer_email'], $name,
+        $subject,
+        email_layout($heading, $body),
+        strip_tags(html_entity_decode($intro)) . " View your order: $link",
+        ucfirst($status) . ' (order ' . (int)$o['order_id'] . ')'
+    );
+}
+
+// Sent to admins when a sale pushes items to "running low" or "out of stock".
+// $items = [['product_title'=>..., 'product_qty'=>..., 'stock_threshold'=>..., 'status'=>'low'|'out'], ...]
+function send_low_stock_email($email, $name, array $items)
+{
+    $e    = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+    $link = site_url('views/admin/stock.php');
+
+    $rows = '';
+    foreach ($items as $i) {
+        $label = $i['status'] === 'out' ? '<span style="color:#a33a2f;">Out of stock</span>' : '<span style="color:#b89b6a;">Running low</span>';
+        $rows .= '<tr>'
+            . '<td style="padding:10px;border-bottom:1px solid #e5e0d6;">' . $e($i['product_title']) . '</td>'
+            . '<td style="padding:10px;border-bottom:1px solid #e5e0d6;text-align:center;">' . (int)$i['product_qty'] . '</td>'
+            . '<td style="padding:10px;border-bottom:1px solid #e5e0d6;text-align:center;">' . (int)$i['stock_threshold'] . '</td>'
+            . '<td style="padding:10px;border-bottom:1px solid #e5e0d6;text-align:right;">' . $label . '</td>'
+            . '</tr>';
+    }
+
+    $body = '<p style="margin:0 0 16px;">Hi ' . $e($name ?: 'Admin') . ',</p>
+        <p style="margin:0 0 16px;">A recent sale has left these items low or out of stock:</p>
+        <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-collapse:collapse;margin:0 0 24px;">
+          <tr style="background:#f0ede6;">
+            <th style="padding:10px;text-align:left;">Product</th>
+            <th style="padding:10px;text-align:center;">In stock</th>
+            <th style="padding:10px;text-align:center;">Out of stock at</th>
+            <th style="padding:10px;text-align:right;">Status</th>
+          </tr>' . $rows . '
+        </table>
+        <p style="margin:0 0 24px;">' . email_button($link, 'Restock now') . '</p>';
+
+    $plain = "These items are low or out of stock:\n";
+    foreach ($items as $i) $plain .= '- ' . $i['product_title'] . ': ' . (int)$i['product_qty'] . " left\n";
+
+    return send_shoppn_email(
+        $email, $name,
+        'Low stock alert: ' . count($items) . ' item' . (count($items) === 1 ? '' : 's'),
+        email_layout('Low stock alert', $body),
+        $plain . "Restock: $link",
+        'Low stock alert'
+    );
+}

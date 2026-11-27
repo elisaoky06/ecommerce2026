@@ -78,11 +78,11 @@ class ProductClass extends Database
         ");
     }
 
-    public function addProduct($cat, $brand, $title, $price, $desc, $image, $keywords)
+    public function addProduct($cat, $brand, $title, $price, $desc, $image, $keywords, $qty = 0, $threshold = 0)
     {
         return $this->execute(
-            "INSERT INTO products (product_cat, product_brand, product_title, product_price, product_desc, product_image, product_keywords) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            [$cat, $brand, $title, $price, $desc, $image, $keywords]
+            "INSERT INTO products (product_cat, product_brand, product_title, product_price, product_desc, product_image, product_keywords, product_qty, stock_threshold) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [$cat, $brand, $title, $price, $desc, $image, $keywords, $qty, $threshold]
         );
     }
 

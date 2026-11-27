@@ -6,6 +6,7 @@ require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/ProductController.php";
 require_once __DIR__ . "/../controllers/CartController.php";
 require_once __DIR__ . "/../controllers/ReviewController.php";
+require_once __DIR__ . "/../controllers/StockController.php";
 
 $controller = new ProductController();
 $cartCtl    = new CartController();
@@ -42,6 +43,18 @@ function sizes_for($catName) {
     return [];
 }
 $sizes = $product ? sizes_for($product['cat_name']) : [];
+
+// Stock for the single product page
+$stockStatus = $available = null;
+$alertEmail  = '';
+$alertSet    = false;
+if ($product) {
+    $stockStatus = StockController::status($product['product_qty'] ?? 0, $product['stock_threshold'] ?? 0);
+    $available   = StockController::available($product['product_qty'] ?? 0, $product['stock_threshold'] ?? 0);
+    $alertEmail  = $_SESSION['customer_email'] ?? ($_SESSION['stock_alert_email'] ?? '');
+    $alertSet    = $stockStatus === 'out' && $alertEmail !== ''
+                   && (new StockController())->hasPendingAlert($proId, strtolower($alertEmail));
+}
 
 $categories = $controller->getAllCategories();
 $brands     = $controller->getAllBrands();
@@ -121,6 +134,16 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
     .sp-buy .qty-box { display: inline-flex; align-items: center; border: 1px solid #0a0a0a; margin-bottom: 24px; }
     .sp-buy .qty-btn { width: 40px; height: 40px; padding: 0; background: transparent; color: #0a0a0a; font-size: 18px; letter-spacing: 0; }
     .sp-buy .qty-input { width: 48px; height: 40px; border: 0; text-align: center; background: transparent; padding: 0; }
+    .stock-note { margin: 0 0 20px; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
+    .stock-note.low { color: #b89b6a; }
+    .stock-note.out { color: #a33a2f; }
+    .sp-notify { margin: 0 0 40px; }
+    .sp-notify p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; }
+    .sp-notify .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .sp-notify input[type="email"] { flex: 1; min-width: 220px; }
+    .sp-notify button { padding: 16px 32px; background: #0a0a0a; color: #fff; border: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; }
+    .sold-out-tag { position: absolute; top: 12px; left: 12px; padding: 6px 12px; background: #0a0a0a; color: #fff; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; }
+    .product-card.is-out img { opacity: 0.55; }
     .sp-rating { margin: 0; font-size: 14px; color: #6f6a60; }
     .sp-rating a { color: inherit; }
     .stars { color: #b89b6a; letter-spacing: 2px; font-size: 16px; }
@@ -187,6 +210,26 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
             </p>
             <div class="sp-bar">GH&#8373; <?= number_format($product['product_price'], 2); ?></div>
 
+            <?php if ($stockStatus === 'out'): ?>
+            <p class="stock-note out">Out of stock</p>
+            <div class="sp-notify">
+                <?php if ($alertSet): ?>
+                    <p>We will email <strong><?= htmlspecialchars($alertEmail); ?></strong> as soon as this item is back in stock.</p>
+                <?php else: ?>
+                    <form method="post" action="../actions/stock_alert_action.php">
+                        <input type="hidden" name="product_id" value="<?= (int)$product['product_id']; ?>">
+                        <p>This item is sold out. Leave your email and we will let you know when it is restocked.</p>
+                        <div class="row">
+                            <input type="email" name="email" required placeholder="Your email" value="<?= htmlspecialchars($alertEmail); ?>">
+                            <button type="submit">Notify me</button>
+                        </div>
+                    </form>
+                <?php endif; ?>
+            </div>
+            <?php else: ?>
+            <?php if ($stockStatus === 'low'): ?>
+                <p class="stock-note low">Only <?= (int)$available; ?> left</p>
+            <?php endif; ?>
             <form class="sp-buy" method="post" action="../actions/add_to_cart_action.php">
                 <input type="hidden" name="pro_id" value="<?= (int)$product['product_id']; ?>">
                 <?php if ($sizes): ?>
@@ -201,12 +244,13 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
                 <label>Quantity</label>
                 <div class="qty-box">
                     <button type="button" class="qty-btn" data-step="-1">&minus;</button>
-                    <input type="text" class="qty-input" name="qty" value="1" inputmode="numeric">
+                    <input type="text" class="qty-input" name="qty" value="1" inputmode="numeric" data-max="<?= (int)min(99, $available); ?>">
                     <button type="button" class="qty-btn" data-step="1">+</button>
                 </div>
                 <br>
                 <button type="submit">Add to bag</button>
             </form>
+            <?php endif; ?>
 
             <div class="sp-desc">
                 <h4>Description</h4>
@@ -263,8 +307,11 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
 
     <div class="product-grid">
         <?php foreach ($products as $p): ?>
-            <?php $pUrl = 'products.php?pro_id=' . (int)$p['product_id']; ?>
-            <div class="product-card">
+            <?php
+                $pUrl  = 'products.php?pro_id=' . (int)$p['product_id'];
+                $pOut  = StockController::isOutOfStock($p['product_qty'] ?? 0, $p['stock_threshold'] ?? 0);
+            ?>
+            <div class="product-card<?= $pOut ? ' is-out' : ''; ?>">
                 <div class="pc-media">
                     <a href="<?= $pUrl; ?>">
                         <img
@@ -272,7 +319,10 @@ $filtered   = ($catId > 0 || $brandId > 0 || $q !== '');
                             alt="<?= htmlspecialchars($p['product_title']); ?>"
                         >
                     </a>
-                    <?php if (sizes_for($p['cat_name'])): ?>
+                    <?php if ($pOut): ?>
+                        <span class="sold-out-tag">Sold out</span>
+                        <a class="quick-add" href="<?= $pUrl; ?>">Notify me</a>
+                    <?php elseif (sizes_for($p['cat_name'])): ?>
                         <a class="quick-add" href="<?= $pUrl; ?>">Choose size</a>
                     <?php else: ?>
                         <form class="quick-add-form" method="post" action="../actions/add_to_cart_action.php">
@@ -312,7 +362,7 @@ document.querySelectorAll('.qty-box').forEach(function (box) {
     box.querySelectorAll('.qty-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var v = (parseInt(input.value, 10) || 1) + parseInt(btn.dataset.step, 10);
-            input.value = Math.min(99, Math.max(1, v));
+            input.value = Math.min(parseInt(input.dataset.max, 10) || 99, Math.max(1, v));
         });
     });
 });

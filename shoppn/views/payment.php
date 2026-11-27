@@ -22,6 +22,13 @@ if (empty($_SESSION['checkout'])) {
     exit;
 }
 
+// Don't let the customer pay for more than we have in stock.
+require_once __DIR__ . '/../controllers/StockController.php';
+if ((new StockController())->getCartStockProblems(get_ip())) {
+    header('Location: cart.php');
+    exit;
+}
+
 $cart  = new CartController();
 $ip    = get_ip();
 $items = $cart->getCartItems($ip);

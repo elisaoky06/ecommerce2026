@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../classes/CartClass.php';
 require_once __DIR__ . '/../functions/mail_functions.php';
+require_once __DIR__ . '/StockController.php';
 
 class CartController {
     // Stored lowercase in orders.order_status; shown with ucfirst().
@@ -68,6 +69,7 @@ class CartController {
         // The order is already committed; email failures are logged and ignored.
         $this->sendInvoice($order_id);
         $this->sendReviewRequest($order_id);
+        $this->sendLowStockAlert($order_id);
 
         return ['order_id' => $order_id, 'created' => true];
     }
@@ -77,6 +79,25 @@ class CartController {
             return send_review_request_email($this->cart->getOrderById($order_id));
         } catch (Throwable $e) {
             shoppn_log("sendReviewRequest($order_id): " . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function sendLowStockAlert($order_id) {
+        try {
+            return (new StockController())->alertLowStockAfterOrder($this->cart->getOrderById($order_id));
+        } catch (Throwable $e) {
+            shoppn_log("sendLowStockAlert($order_id): " . $e->getMessage());
+            return 0;
+        }
+    }
+
+    // Emails the customer when their order is marked shipped or delivered.
+    public function sendStatusEmail($order_id, $status) {
+        try {
+            return send_order_status_email($this->cart->getOrderById($order_id), $status);
+        } catch (Throwable $e) {
+            shoppn_log("sendStatusEmail($order_id, $status): " . $e->getMessage());
             return false;
         }
     }

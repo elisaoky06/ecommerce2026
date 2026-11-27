@@ -22,11 +22,14 @@ $title    = trim(strip_tags($_POST['product_title'] ?? ''));
 $price    = $_POST['product_price'] ?? '';
 $desc     = trim(strip_tags($_POST['product_desc'] ?? ''));
 $keywords = trim(strip_tags($_POST['product_keywords'] ?? ''));
+$qty       = filter_var($_POST['product_qty'] ?? 0, FILTER_VALIDATE_INT);
+$threshold = filter_var($_POST['stock_threshold'] ?? 0, FILTER_VALIDATE_INT);
 
 if ($cat < 1 || $brand < 1) fail('Choose a category and a brand.', $back);
 if ($title === '' || strlen($title) > 200) fail('Title is required (max 200 characters).', $back);
 if (!is_numeric($price) || $price <= 0) fail('Enter a valid price.', $back);
 if ($desc === '') fail('Description is required.', $back);
+if ($qty === false || $qty < 0 || $threshold === false || $threshold < 0) fail('Stock numbers must be whole numbers of 0 or more.', $back);
 
 $file = $_FILES['product_image'] ?? null;
 if (!$file || $file['error'] !== UPLOAD_ERR_OK) fail('Choose a product image.', $back);
@@ -43,7 +46,7 @@ $filename = uniqid('prod_', true) . '.' . $types[$info[2]];
 if (!move_uploaded_file($file['tmp_name'], $dir . $filename)) fail('Image upload failed.', $back);
 
 $controller = new ProductController();
-if ($controller->addProduct($cat, $brand, $title, (float)$price, $desc, $filename, $keywords)) {
+if ($controller->addProduct($cat, $brand, $title, (float)$price, $desc, $filename, $keywords, $qty, $threshold)) {
     $_SESSION['success'] = 'Product added.';
 } else {
     unlink($dir . $filename);

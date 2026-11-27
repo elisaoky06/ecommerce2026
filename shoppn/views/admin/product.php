@@ -88,6 +88,18 @@ $editing = (bool)$editProduct;
             <?php endif; ?>
             <input type="file" name="product_image" accept="image/jpeg,image/png,image/gif,image/webp" <?= $editing ? '' : 'required'; ?>>
         </div>
+        <?php if (!$editing): ?>
+        <div>
+            <label>Units in stock</label>
+            <input type="number" name="product_qty" min="0" step="1" value="0" required>
+        </div>
+        <div>
+            <label>Tag as out of stock at (units)</label>
+            <input type="number" name="stock_threshold" min="0" step="1" value="0" required>
+        </div>
+        <?php else: ?>
+        <p><a href="stock.php">Manage stock for this product &rarr;</a></p>
+        <?php endif; ?>
         <div>
             <label>Keywords</label>
             <input type="text" name="product_keywords"

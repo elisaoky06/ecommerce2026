@@ -2,6 +2,7 @@
 require_once __DIR__ . "/../core/core.php";
 require_admin();
 require_once __DIR__ . "/../controllers/ProductController.php";
+require_once __DIR__ . "/../controllers/StockController.php";
 
 $controller = new ProductController();
 $products   = $controller->getAllProducts();
@@ -24,6 +25,8 @@ $products   = $controller->getAllProducts();
     .pc-actions { display: flex; gap: 8px; margin-top: 14px; }
     .pc-actions a { text-decoration: none; }
     .pc-actions button { padding: 8px 18px; margin: 0; }
+    .pc-stock { margin-top: 6px !important; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .pc-stock.out { color: var(--err); } .pc-stock.low { color: var(--gold); } .pc-stock.in { color: var(--muted); }
     </style>
 </head>
 <body>
@@ -51,8 +54,14 @@ $products   = $controller->getAllProducts();
                     <p class="pc-brand"><?= htmlspecialchars($p['brand_name']); ?> &middot; <?= htmlspecialchars($p['cat_name']); ?></p>
                     <p class="pc-title"><?= htmlspecialchars($p['product_title']); ?></p>
                     <p class="pc-price">GH₵ <?= number_format($p['product_price'], 2); ?></p>
+                    <?php $st = StockController::status($p['product_qty'] ?? 0, $p['stock_threshold'] ?? 0); ?>
+                    <p class="pc-stock <?= $st; ?>">
+                        <?= $st === 'out' ? 'Out of stock' : ($st === 'low' ? 'Running low' : 'In stock'); ?>
+                        &middot; <?= (int)($p['product_qty'] ?? 0); ?> units
+                    </p>
                     <div class="pc-actions">
                         <a href="admin/product.php?edit_id=<?= (int)$p['product_id']; ?>"><button type="button">Edit</button></a>
+                        <a href="admin/stock.php"><button type="button">Stock</button></a>
                         <button type="button"
                             onclick="askDelete(<?= (int)$p['product_id']; ?>, <?= htmlspecialchars(json_encode($p['product_title']), ENT_QUOTES); ?>)">Delete</button>
                     </div>

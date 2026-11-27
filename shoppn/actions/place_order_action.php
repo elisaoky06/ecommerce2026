@@ -48,6 +48,12 @@ if (empty($items)) {
     exit;
 }
 
+require_once __DIR__ . '/../controllers/StockController.php';
+if ((new StockController())->getCartStockProblems($ip)) {
+    header('Location: ../views/cart.php');
+    exit;
+}
+
 $db = new Database();
 $conn = $db->getConnection();
 

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/CartController.php";
+require_once __DIR__ . "/../controllers/StockController.php";
 
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
@@ -11,6 +12,12 @@ $sub       = $cart->getCartTotal($ip);
 $cartCount = $cart->getCartCount($ip);
 $shipping  = 0.00;
 $total     = $sub + $shipping;
+
+// p_id => available units, for items whose quantity is more than we have.
+$stockIssues = [];
+foreach ((new StockController())->getCartStockProblems($ip) as $sp) {
+    $stockIssues[(int)$sp['p_id']] = (int)$sp['available'];
+}
 
 ?>
 <!DOCTYPE html>
@@ -67,6 +74,14 @@ $total     = $sub + $shipping;
 
     <h2>Your Shopping Bag</h2>
 
+    <?php if (!empty($_SESSION['cart_msg'])): ?>
+        <p style="color:red;"><?= $_SESSION['cart_msg']; ?></p>
+        <?php unset($_SESSION['cart_msg']); ?>
+    <?php endif; ?>
+    <?php if ($stockIssues): ?>
+        <p style="color:red;">Some items in your bag are no longer available in the quantity you chose. Please update or remove them before checking out.</p>
+    <?php endif; ?>
+
 <?php if (empty($items)): ?>
 
     <p>Your bag is empty.</p>
@@ -89,6 +104,9 @@ $total     = $sub + $shipping;
                         <span class="ct"><?= htmlspecialchars($it['product_title']); ?></span>
                         <?php if (!empty($it['size'])): ?>
                             <small>Size: <?= htmlspecialchars($it['size']); ?></small>
+                        <?php endif; ?>
+                        <?php if (isset($stockIssues[(int)$it['p_id']])): ?>
+                            <small style="color:#a33a2f;"><?= $stockIssues[(int)$it['p_id']] > 0 ? 'Only ' . $stockIssues[(int)$it['p_id']] . ' left in stock' : 'Out of stock &ndash; please remove'; ?></small>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -117,7 +135,9 @@ $total     = $sub + $shipping;
     <div class="cart-actions">
         <button type="submit" form="removeForm">Remove from Bag</button>
         <a href="products.php"><button type="button">Continue Shopping</button></a>
-        <a href="checkout.php"><button type="button">Checkout</button></a>
+        <?php if (!$stockIssues): ?>
+            <a href="checkout.php"><button type="button">Checkout</button></a>
+        <?php endif; ?>
     </div>
 
 <?php endif; ?>

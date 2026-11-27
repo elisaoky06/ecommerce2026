@@ -7,8 +7,10 @@ $links = [
     ['Manage Categories', 'views/admin/category.php'],
     ['Add Product',       'views/admin/product.php'],
     ['All Products',      'views/all_products.php'],
+    ['Manage Stock',      'views/admin/stock.php'],
     ['Customers',         'views/customers.php'],
     ['Orders',            'views/admin/orders.php'],
+    ['Revenue',           'views/admin/revenue.php'],
     ['Reviews',           'views/admin/reviews.php'],
     ['View Store',        'views/products.php'],
 ];
