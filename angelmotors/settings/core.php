@@ -1,0 +1,147 @@
+<?php
+/**
+ * Bootstrap: include this at the top of every entry point
+ * (pages in the project root, admin/, and actions/).
+ *
+ *   require_once __DIR__ . '/settings/core.php';       // from root
+ *   require_once __DIR__ . '/../settings/core.php';    // from a sub-folder
+ */
+
+declare(strict_types=1);
+
+define('APP_ROOT', dirname(__DIR__));
+
+// ---------------------------------------------------------------------
+// Config
+// ---------------------------------------------------------------------
+$configFile = APP_ROOT . '/settings/config.php';
+if (!is_file($configFile)) {
+    http_response_code(500);
+    exit('Missing settings/config.php. Copy settings/config.sample.php to settings/config.php and fill it in.');
+}
+$GLOBALS['__config'] = require $configFile;
+
+/**
+ * Read a config value with dot notation: config('db.host')
+ */
+function config(string $key, $default = null)
+{
+    $value = $GLOBALS['__config'];
+    foreach (explode('.', $key) as $part) {
+        if (!is_array($value) || !array_key_exists($part, $value)) {
+            return $default;
+        }
+        $value = $value[$part];
+    }
+    return $value;
+}
+
+// ---------------------------------------------------------------------
+// Errors and timezone
+// ---------------------------------------------------------------------
+date_default_timezone_set(config('app.timezone', 'Africa/Accra'));
+
+if (config('env') === 'production') {
+    error_reporting(E_ALL);
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+    ini_set('error_log', APP_ROOT . '/storage/logs/php-error.log');
+} else {
+    error_reporting(E_ALL);
+    ini_set('display_errors', '1');
+}
+
+// ---------------------------------------------------------------------
+// Base URL (no trailing slash). Auto-detected unless set in config.
+// ---------------------------------------------------------------------
+function detect_base_path(): string
+{
+    $docRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '';
+    $appRoot = realpath(APP_ROOT) ?: APP_ROOT;
+    $docRoot = rtrim(str_replace('\\', '/', $docRoot), '/');
+    $appRoot = rtrim(str_replace('\\', '/', $appRoot), '/');
+
+    if ($docRoot !== '' && stripos($appRoot, $docRoot) === 0) {
+        return substr($appRoot, strlen($docRoot)); // "" or "/angelmotors"
+    }
+    return '';
+}
+
+$configuredBase = rtrim((string) config('app.base_url', ''), '/');
+define('BASE_URL', $configuredBase !== '' ? $configuredBase : detect_base_path());
+
+// ---------------------------------------------------------------------
+// Session (hardened cookie settings)
+// ---------------------------------------------------------------------
+if (session_status() === PHP_SESSION_NONE) {
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+          || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+
+    session_name('AMSESSID');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => (BASE_URL === '' || preg_match('#^https?://#', BASE_URL)) ? '/' : BASE_URL . '/',
+        'secure'   => $https,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    ini_set('session.use_strict_mode', '1');
+    session_start();
+}
+
+// ---------------------------------------------------------------------
+// Autoload models from classes/ and controllers from controllers/
+// (class Product -> classes/Product.php, ShopController -> controllers/ShopController.php)
+// ---------------------------------------------------------------------
+spl_autoload_register(function (string $class): void {
+    $name = str_replace('\\', '/', $class);
+    foreach (['classes', 'controllers'] as $dir) {
+        $file = APP_ROOT . '/' . $dir . '/' . $name . '.php';
+        if (is_file($file)) {
+            require_once $file;
+            return;
+        }
+    }
+});
+
+require_once APP_ROOT . '/settings/helpers.php';
+require_once APP_ROOT . '/settings/icons.php';
+
+// ---------------------------------------------------------------------
+// Login gate: guests are sent to the login page first (they can switch
+// to "Create an account" from there). Turn off with
+// 'app' => ['require_login' => false] in config.php to let guests browse.
+// ---------------------------------------------------------------------
+const PUBLIC_SCRIPTS = [
+    'login.php', 'register.php', 'forgot-password.php', 'reset-password.php',
+    'actions/login.php', 'actions/register.php', 'actions/logout.php',
+    'actions/forgot-password.php', 'actions/reset-password.php',
+];
+
+function login_gate_enabled(): bool
+{
+    return (bool) config('app.require_login', true);
+}
+
+(function (): void {
+    if (PHP_SAPI === 'cli' || !login_gate_enabled() || Auth::check()) {
+        return;
+    }
+    $script = str_replace(DIRECTORY_SEPARATOR, '/', (string) realpath($_SERVER['SCRIPT_FILENAME'] ?? ''));
+    $root = str_replace(DIRECTORY_SEPARATOR, '/', (string) realpath(APP_ROOT));
+    $relative = ltrim(substr($script, strlen($root)), '/');
+    if (in_array($relative, PUBLIC_SCRIPTS, true)) {
+        return;
+    }
+    // Remember where they were going (not for the homepage) so login can return them there.
+    $target = current_relative_url();
+    if ($target !== '' && $target !== 'index.php' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        $_SESSION['_intended'] = $target;
+    }
+    if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+        http_response_code(401);
+        header('Content-Type: application/json');
+        exit(json_encode(['ok' => false, 'message' => 'Please log in to continue.']));
+    }
+    redirect('login.php');
+})();

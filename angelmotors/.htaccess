@@ -1,0 +1,16 @@
+# AngelMotors - Apache / LiteSpeed rules (works in a sub-folder or at the domain root)
+
+Options -Indexes
+DirectoryIndex index.php
+
+# Block direct web access to code, config, data and repo files.
+# Pages are served from the project root, admin/ and actions/ only.
+RedirectMatch 404 ^/(.*/)?(settings|classes|controllers|views|database|storage|docs)(/|$)
+RedirectMatch 404 ^/(.*/)?\.git
+RedirectMatch 404 \.(sql|md|log|ini|sample\.php)$
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

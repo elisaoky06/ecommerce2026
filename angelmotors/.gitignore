@@ -1,0 +1,21 @@
+# Secrets
+settings/config.php
+.env
+
+# Runtime data
+storage/logs/*
+!storage/logs/.gitkeep
+uploads/products/*
+!uploads/products/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Login throttle / cache files
+storage/cache/
+uploads/team/*
+!uploads/team/.gitkeep
+storage/mail/
