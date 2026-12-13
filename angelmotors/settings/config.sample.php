@@ -71,19 +71,51 @@ return [
         'max_days_ahead'=> 30,
     ],
 
-    // Email (password reset links). On XAMPP keep 'log': emails are saved to storage/mail/.
-    // On your hosting use 'mail' (PHP mail) and set app.base_url to your full https:// address.
+    // Email (password resets, invoices, delivery and booking updates), sent with PHPMailer.
+    // On XAMPP keep 'log': emails are saved to storage/mail/ instead of being sent.
+    // Live: use 'smtp'. Create a mailbox in cPanel > Email Accounts (e.g. no-reply@yourdomain),
+    // then put its address and password below. cPanel shows the server under "Connect Devices"
+    // (usually mail.yourdomain, port 465, SSL). Gmail also works: smtp.gmail.com, 587, 'tls',
+    // with a Google "app password". 'from' should be the same address as 'username'.
     'mail' => [
-        'driver'    => 'log',
+        'driver'    => 'log',          // log | smtp | mail
         'from'      => 'no-reply@angelmotors.example',
         'from_name' => 'AngelMotors',
+        'smtp'      => [
+            'host'       => 'mail.angelmotors.example',
+            'port'       => 465,
+            'encryption' => 'ssl',     // ssl (port 465) | tls (port 587) | none
+            'username'   => 'no-reply@angelmotors.example',
+            'password'   => '',
+        ],
+    ],
+
+    // Text messages (order updates). On XAMPP keep 'log': messages are saved to storage/sms/.
+    // Live: sign up at arkesel.com, register a sender name (max 11 characters), then use
+    // 'driver' => 'arkesel' and paste your API key.
+    'sms' => [
+        'driver'  => 'log',
+        'api_key' => '',
+        'sender'  => 'AngelMotors',
+    ],
+
+    // Automatic order flow: a paid order is marked "out for delivery" (or "ready for pickup")
+    // at the first dispatch time at least prep_minutes after payment. Days: 1 = Mon ... 7 = Sun.
+    'orders' => [
+        'auto_dispatch'  => true,
+        'dispatch_times' => ['10:00', '15:00'],
+        'dispatch_days'  => [1, 2, 3, 4, 5, 6],
+        'prep_minutes'   => 60,
     ],
 
     // Return policy terms shown on returns.php (match your real policy).
     'returns' => ['days' => 7, 'refund_days' => 5, 'restocking_fee' => 0],
 
     'shop' => [
-        'delivery_fee'  => 40.00,      // flat fee in GHS for delivery orders
+        // Delivery fee comes from the distance between the shop (business.map above) and the
+        // customer's map pin: base_fee covers the first base_km, then per_km for each extra km.
+        // Straight-line distance x road_factor approximates road distance. max_km: 0 = no limit.
+        'delivery' => ['base_fee' => 20.00, 'base_km' => 3, 'per_km' => 4.00, 'road_factor' => 1.3, 'max_km' => 0],
         'per_page'      => 12,
     ],
 ];

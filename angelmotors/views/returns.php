@@ -1,5 +1,25 @@
 <?php
-view('layouts/header', ['title' => $title, 'metaDescription' => $metaDescription]);
+require_once __DIR__ . '/../settings/core.php';
+
+// Policy terms come from config so the business can set its own numbers:
+// 'returns' => ['days' => 7, 'refund_days' => 5, 'restocking_fee' => 0]
+$terms = [
+    'days'           => (int) config('returns.days', 7),
+    'refund_days'    => (int) config('returns.refund_days', 5),
+    'restocking_fee' => (float) config('returns.restocking_fee', 0),
+];
+
+// Data for the page below.
+extract([
+    'title'           => 'Return policy',
+    'metaDescription' => 'How returns, exchanges, refunds and warranty claims work at AngelMotors.',
+    'terms'           => $terms,
+    'phone'           => (string) config('business.phone', ''),
+    'email'           => (string) config('business.email', ''),
+    'address'         => (string) config('business.address', ''),
+]);
+
+view('layout/header', ['title' => $title, 'metaDescription' => $metaDescription]);
 $d = $terms['days'];
 $sections = [
     ['01', 'Returns within ' . $d . ' days', [
@@ -56,7 +76,7 @@ $sections = [
         <dt>Refund time</dt><dd><?= $terms['refund_days'] ?> working days</dd>
       </dl>
       <?php if ($phone): ?><a class="btn btn--dark btn--block" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= icon('phone') ?> <?= e($phone) ?></a><?php endif; ?>
-      <a class="btn btn--outline btn--block" href="<?= e(url('contact.php#message')) ?>">Start a return</a>
+      <a class="btn btn--outline btn--block" href="<?= e(url('views/contact.php#message')) ?>">Start a return</a>
     </aside>
     <div class="policy__body">
       <?php foreach ($sections as [$no, $heading, $points]): ?>
@@ -73,4 +93,4 @@ $sections = [
   </div>
 </section>
 
-<?php view('layouts/footer'); ?>
+<?php view('layout/footer'); ?>

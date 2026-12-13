@@ -27,25 +27,9 @@ function category_icon(?string $key): string
         ? $key : 'box';
 }
 
-/** Icon key for a service, chosen from its slug. */
-function service_icon(string $slug): string
-{
-    $map = [
-        'brake' => 'brake', 'suspension' => 'suspension', 'diagnostic' => 'engine', 'engine' => 'engine',
-        'oil' => 'oil', 'tyre' => 'tyre', 'interior' => 'interior', 'ac-' => 'cooling', 'battery' => 'battery',
-        'full' => 'wrench',
-    ];
-    foreach ($map as $needle => $iconName) {
-        if (str_contains($slug, $needle)) {
-            return $iconName;
-        }
-    }
-    return 'wrench';
-}
-
 /**
  * Photo for a service card: the service's own uploaded image if set,
- * otherwise a matching workshop photo from assets/img/photos.
+ * otherwise a matching workshop photo from images/photos.
  */
 function service_photo(array $service): string
 {
@@ -59,15 +43,15 @@ function service_photo(array $service): string
     ];
     foreach ($map as $needle => $file) {
         if (str_contains((string) $service['slug'], $needle)) {
-            return asset("img/photos/{$file}.jpg");
+            return asset("images/photos/{$file}.jpg");
         }
     }
-    return asset('img/photos/svc-full.jpg');
+    return asset('images/photos/svc-full.jpg');
 }
 
 /**
  * Picture for a category tile on the homepage "Spare Parts" grid.
- * Isolated part shots (assets/img/parts) where available, otherwise a product photo.
+ * Isolated part shots (images/parts) where available, otherwise a product photo.
  */
 function category_photo(string $slug): string
 {
@@ -83,22 +67,22 @@ function category_photo(string $slug): string
         'cooling-ac'           => 'products/ac-1.jpg',
         'body-interior'        => 'photos/svc-interior.jpg',
     ];
-    return asset('img/' . ($map[$slug] ?? 'parts/crankshaft.jpg'));
+    return asset('images/' . ($map[$slug] ?? 'parts/crankshaft.jpg'));
 }
 
 /**
  * Image that rotates on the login/register pages. Save your own picture as
- * assets/img/login-visual.png (or .webp/.jpg), ideally the part on a white
+ * images/login-visual.png (or .webp/.jpg), ideally the part on a white
  * background; until then a stand-in part photo is used.
  */
 function login_visual(): string
 {
     foreach (['png', 'webp', 'jpg'] as $ext) {
-        if (is_file(APP_ROOT . "/assets/img/login-visual.{$ext}")) {
-            return asset("img/login-visual.{$ext}");
+        if (is_file(APP_ROOT . "/images/login-visual.{$ext}")) {
+            return asset("images/login-visual.{$ext}");
         }
     }
-    return asset('img/parts/engine.jpg');
+    return asset('images/parts/engine.jpg');
 }
 
 /**
@@ -135,6 +119,7 @@ function icon_paths(): array
         // ---------------- UI ----------------
         'trash'    => '<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/>',
         'lock'     => '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+        'home'     => '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h4.5v-6h3v6H18V9.5"/>',
         'search'   => '<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/>',
         'cart'     => '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="17" cy="20.5" r="1.2"/>',
         'user'     => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -155,6 +140,13 @@ function icon_paths(): array
         'star'     => '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 3z"/>',
         'filter-lines' => '<path d="M4 6h16M7 12h10M10 18h4"/>',
         'logout'   => '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+        'chart'    => '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15l3.5-4 3 2.5L17 9"/>',
+        'trend-up' => '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+        'trend-down' => '<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+        'dots'     => '<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
+        'chevron-left' => '<path d="M15 6l-6 6 6 6"/>',
+        'chevron-right' => '<path d="M9 6l6 6-6 6"/>',
+        'plus'     => '<path d="M12 5v14M5 12h14"/>',
         'grid'     => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
         'list'     => '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
         'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -197,14 +189,14 @@ function icon_paths(): array
 
 /**
  * Font links for the logo. Blore is a paid font: if its web font is saved as
- * assets/fonts/Blore.woff2 (or .woff) it is used for the tagline; otherwise
+ * fonts/Blore.woff2 (or .woff) it is used for the tagline; otherwise
  * the free Gloock serif is used.
  */
 function brand_font_tags(): string
 {
     $html = '<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Gloock&display=swap" rel="stylesheet">';
     foreach (['woff2', 'woff'] as $ext) {
-        if (is_file(APP_ROOT . "/assets/fonts/Blore.{$ext}")) {
+        if (is_file(APP_ROOT . "/fonts/Blore.{$ext}")) {
             $html .= '<style>@font-face{font-family:"Blore";src:url("' . e(asset("fonts/Blore.{$ext}")) . '") format("' . $ext . '");font-display:swap;}</style>';
             break;
         }

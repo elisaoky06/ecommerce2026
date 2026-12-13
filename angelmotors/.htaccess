@@ -3,9 +3,24 @@
 Options -Indexes
 DirectoryIndex index.php
 
+# Allow product/team photos up to 8 MB (only where the server lets .htaccess set PHP limits).
+<IfModule mod_php.c>
+    php_value upload_max_filesize 8M
+    php_value post_max_size 12M
+</IfModule>
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 8M
+    php_value post_max_size 12M
+</IfModule>
+
+# Old addresses (before the MVC restructure) -> new pages
+RedirectMatch 301 ^(.*)/admin/?$ $1/views/admin/admin_dashboard.php
+
 # Block direct web access to code, config, data and repo files.
-# Pages are served from the project root, admin/ and actions/ only.
-RedirectMatch 404 ^/(.*/)?(settings|classes|controllers|views|database|storage|docs)(/|$)
+# Pages are served from index.php, views/, views/admin/ and actions/ only;
+# the shared layout pieces and error templates in views/ are not pages.
+RedirectMatch 404 ^/(.*/)?(settings|classes|controllers|database|storage|docs|libs)(/|$)
+RedirectMatch 404 ^/(.*/)?views/(layout|errors)(/|$)
 RedirectMatch 404 ^/(.*/)?\.git
 RedirectMatch 404 \.(sql|md|log|ini|sample\.php)$
 

@@ -1,5 +1,30 @@
 <?php
-view('layouts/header', ['title' => $title, 'nav' => $nav, 'metaDescription' => $metaDescription]);
+require_once __DIR__ . '/../settings/core.php';
+
+$members = (new TeamMember())->active();
+
+// Start centred on the lead (e.g. the CEO), otherwise the middle person.
+$start = 0;
+foreach ($members as $i => $m) {
+    if ((int) $m['is_lead'] === 1) {
+        $start = $i;
+        break;
+    }
+}
+if ($members && !array_filter($members, fn ($m) => (int) $m['is_lead'] === 1)) {
+    $start = intdiv(count($members) - 1, 2);
+}
+
+// Data for the page below.
+extract([
+    'title'           => 'Meet The Angels',
+    'nav'             => 'team',
+    'metaDescription' => 'Meet the AngelMotors team: our founder and the mechanics who look after your car.',
+    'members'         => $members,
+    'start'           => $start,
+]);
+
+view('layout/header', ['title' => $title, 'nav' => $nav, 'metaDescription' => $metaDescription]);
 
 $initials = function (string $name): string {
     $parts = preg_split('/\s+/', trim($name)) ?: [];
@@ -27,7 +52,7 @@ $socials = ['facebook_url' => 'facebook', 'instagram_url' => 'instagram', 'linke
               <article class="team-card <?= $i === $start ? 'is-active' : '' ?>" data-team-card data-index="<?= $i ?>" role="listitem"
                        tabindex="0" aria-label="<?= e($m['name'] . ', ' . $m['role']) ?>">
                 <div class="team-card__photo">
-                  <a class="team-card__link" href="<?= e(url('team-member.php?id=' . $m['id'])) ?>" aria-label="Read about <?= e($m['name']) ?>" tabindex="-1">
+                  <a class="team-card__link" href="<?= e(url('views/team_member.php?id=' . $m['id'])) ?>" aria-label="Read about <?= e($m['name']) ?>" tabindex="-1">
                     <?php if ($m['photo_path']): ?>
                       <img src="<?= e(url($m['photo_path'])) ?>" alt="<?= e($m['name']) ?>" loading="lazy">
                     <?php else: ?>
@@ -80,7 +105,7 @@ $socials = ['facebook_url' => 'facebook', 'instagram_url' => 'instagram', 'linke
               <?php if ($tags): ?>
                 <ul class="tag-list"><?php foreach ($tags as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul>
               <?php endif; ?>
-              <a class="link-arrow team-profile__more" href="<?= e(url('team-member.php?id=' . $m['id'])) ?>">Read more about <?= e(explode(' ', $m['name'])[0]) ?> <?= icon('arrow-right') ?></a>
+              <a class="link-arrow team-profile__more" href="<?= e(url('views/team_member.php?id=' . $m['id'])) ?>">Read more about <?= e(explode(' ', $m['name'])[0]) ?> <?= icon('arrow-right') ?></a>
             </div>
           </section>
         <?php endforeach; ?>
@@ -97,13 +122,13 @@ $socials = ['facebook_url' => 'facebook', 'instagram_url' => 'instagram', 'linke
         <h2 class="h2">Let our team look after your car</h2>
         <p>Book a service and we'll keep you updated at every stage, from confirmed to completed.</p>
         <div class="book-block__actions">
-          <a class="btn btn--red" href="<?= e(url('book-service.php')) ?>">Book a service <?= icon('arrow-right') ?></a>
-          <a class="btn btn--outline-light" href="<?= e(url('shop.php')) ?>">Shop parts</a>
+          <a class="btn btn--red" href="<?= e(url('views/book_service.php')) ?>">Book a service <?= icon('arrow-right') ?></a>
+          <a class="btn btn--outline-light" href="<?= e(url('views/shop.php')) ?>">Shop parts</a>
         </div>
       </div>
-      <div class="book-block__photo book-block__photo--a"><img src="<?= e(asset('img/photos/svc-diagnostics.jpg')) ?>" alt="Mechanic working on an engine" loading="lazy"></div>
+      <div class="book-block__photo book-block__photo--a"><img src="<?= e(asset('images/photos/svc-diagnostics.jpg')) ?>" alt="Mechanic working on an engine" loading="lazy"></div>
     </div>
   </div>
 </section>
 
-<?php view('layouts/footer'); ?>
+<?php view('layout/footer'); ?>

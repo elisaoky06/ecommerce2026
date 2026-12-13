@@ -1,5 +1,25 @@
 <?php
-view('layouts/header', ['title' => $title, 'maps' => $maps]);
+require_once __DIR__ . '/../settings/core.php';
+Auth::requireLogin();
+
+$orders = new Order();
+$order = $orders->findForCustomer(input_str($_GET, 'n'), (int) Auth::id());
+if (!$order) {
+    http_response_code(404);
+    view('errors/404', ['message' => "We couldn't find that order"]);
+    exit;
+}
+
+// Data for the page below.
+extract([
+    'title'  => 'Order ' . $order['order_number'],
+    'maps'   => $order['delivery_lat'] !== null,
+    'order'  => $order,
+    'items'  => $orders->items((int) $order['id']),
+    'placed' => !empty($_GET['placed']),
+]);
+
+view('layout/header', ['title' => $title, 'maps' => $maps]);
 
 $isDelivery = $order['fulfilment'] === 'delivery';
 $track = $isDelivery
@@ -12,9 +32,9 @@ $cancelled = $order['status'] === 'cancelled';
 
 <section class="page-head">
   <div class="container">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="<?= e(url('account.php')) ?>">My account</a><span>/</span><span aria-current="page">Order <?= e($order['order_number']) ?></span></nav>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="<?= e(url('views/account.php')) ?>">My account</a><span>/</span><span aria-current="page">Order <?= e($order['order_number']) ?></span></nav>
     <?php if ($placed): ?>
-      <?php view('partials/checkout-steps', ['step' => 3]); ?>
+      <?php view('layout/checkout_steps', ['step' => 3]); ?>
     <?php endif; ?>
   </div>
 </section>
@@ -56,8 +76,11 @@ $cancelled = $order['status'] === 'cancelled';
           <ul class="summary-lines summary-lines--wide">
             <?php foreach ($items as $it): ?>
               <li>
-                <span class="summary-lines__name"><?= $it['slug'] ? '<a class="cell-link" href="' . e(query_url('product.php', ['slug' => $it['slug']])) . '">' . e($it['product_name']) . '</a>' : e($it['product_name']) ?>
-                  <span class="muted small">× <?= (int) $it['quantity'] ?> · <?= e(money($it['unit_price'])) ?> each</span></span>
+                <span class="summary-lines__name"><?= $it['slug'] ? '<a class="cell-link" href="' . e(query_url('views/product.php', ['slug' => $it['slug']])) . '">' . e($it['product_name']) . '</a>' : e($it['product_name']) ?>
+                  <span class="muted small">× <?= (int) $it['quantity'] ?> · <?= e(money($it['unit_price'])) ?> each</span>
+                  <?php if ($order['status'] === 'completed' && $it['slug']): ?>
+                    <a class="review-link" href="<?= e(query_url('views/product.php', ['slug' => $it['slug']])) ?>#write-review">★ Review this part</a>
+                  <?php endif; ?></span>
                 <strong><?= e(money($it['line_total'])) ?></strong>
               </li>
             <?php endforeach; ?>
@@ -73,11 +96,28 @@ $cancelled = $order['status'] === 'cancelled';
       <div class="admin-stack">
         <section class="panel">
           <div class="panel__head"><h2 class="h4">Payment</h2><?= status_badge($order['payment_status']) ?></div>
-          <?php if ($order['payment_status'] !== 'paid'): ?>
-            <p class="muted small">Online payment with Mobile Money or card is coming soon. For now, pay when you <?= $isDelivery ? 'receive your order' : 'collect your order' ?>.</p>
-            <button class="btn btn--dark btn--block" type="button" disabled><?= icon('momo') ?> Pay online (coming soon)</button>
+          <?php if ($order['payment_status'] === 'paid'): ?>
+            <p class="muted small">Paid<?= $order['payment_method'] === 'online' ? ' online' : '' ?>. Thank you! Your invoice was sent to <?= e($order['contact_email']) ?>.</p>
+            <p><a class="btn btn--dark btn--sm" href="<?= e(url('views/invoice.php?n=' . rawurlencode($order['order_number']))) ?>">View invoice</a></p>
+            <?php
+              // Paid orders move on automatically at the next dispatch time.
+              $paidAt = null;
+              foreach ((new Order())->payments((int) $order['id']) as $p) {
+                  if ($p['status'] === 'success') { $paidAt = $p['paid_at']; break; }
+              }
+              $slot = ($order['status'] === 'processing' && $paidAt) ? OrderAutomation::dispatchSlot($paidAt) : null;
+            ?>
+            <?php if ($slot): ?>
+              <p class="notice notice--info small"><?= icon('info') ?> <?= $isDelivery ? 'Leaves our shop' : 'Ready for pickup' ?> <?= e(OrderAutomation::describeSlot($slot)) ?>. We'll email and text you <?= $isDelivery ? 'when it\'s on the way' : 'when it\'s ready' ?>.</p>
+            <?php endif; ?>
+          <?php elseif (PaymentController::payable($order)): ?>
+            <p class="muted small"><?= $order['payment_method'] === 'online' ? 'Your payment has not been completed yet.' : 'You can pay now, or when you ' . ($isDelivery ? 'receive your order' : 'collect your order') . '.' ?> Pay securely with Mobile Money or card on Paystack.</p>
+            <form method="post" action="<?= e(url('actions/pay_action.php')) ?>">
+              <?= csrf_field() ?><input type="hidden" name="n" value="<?= e($order['order_number']) ?>">
+              <button class="btn btn--dark btn--block" type="submit"><?= icon('momo') ?> Pay <?= e(money($order['total'])) ?> now</button>
+            </form>
           <?php else: ?>
-            <p class="muted small">Paid. Thank you!</p>
+            <p class="muted small">Pay with Mobile Money or cash when you <?= $isDelivery ? 'receive your order' : 'collect your order' ?>.</p>
           <?php endif; ?>
         </section>
 
@@ -85,7 +125,7 @@ $cancelled = $order['status'] === 'cancelled';
           <h2 class="h4"><?= $isDelivery ? 'Delivery' : 'Pickup' ?></h2>
           <?php if ($isDelivery): ?>
             <dl class="detail-list">
-              <dt>Address</dt><dd><?= e($order['delivery_address']) ?>, <?= e($order['delivery_city']) ?>, <?= e($order['delivery_region']) ?></dd>
+              <dt>Address</dt><dd><?= e(implode(', ', array_filter([$order['delivery_address'], $order['delivery_city'], $order['delivery_region']])) ?: 'Map pin (see map)') ?></dd>
               <?php if ($order['delivery_landmark']): ?><dt>Landmark</dt><dd><?= e($order['delivery_landmark']) ?></dd><?php endif; ?>
               <dt>Contact</dt><dd><?= e($order['contact_name']) ?> · <?= e($order['contact_phone']) ?></dd>
             </dl>
@@ -98,10 +138,10 @@ $cancelled = $order['status'] === 'cancelled';
           <?php endif; ?>
         </section>
 
-        <a class="btn btn--outline btn--block" href="<?= e(url('shop.php')) ?>">Continue shopping</a>
+        <a class="btn btn--outline btn--block" href="<?= e(url('views/shop.php')) ?>">Continue shopping</a>
       </div>
     </div>
   </div>
 </section>
 
-<?php view('layouts/footer'); ?>
+<?php view('layout/footer'); ?>

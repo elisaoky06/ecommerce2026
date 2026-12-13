@@ -1,9 +1,22 @@
-<?php view('layouts/header', ['title' => $title]); ?>
+<?php
+require_once __DIR__ . '/../settings/core.php';
+
+$cart = new Cart();
+$summary = $cart->summary();
+
+// Data for the page below.
+extract([
+    'title'           => 'Your cart',
+    'summary'         => $summary,
+    'recommendations' => $cart->recommendations($summary['items'], 4),
+]);
+
+view('layout/header', ['title' => $title]); ?>
 
 <section class="section section--tight cart-page">
   <div class="container">
-    <?php view('partials/cart-panel', ['summary' => $summary, 'recommendations' => $recommendations, 'variant' => 'page']); ?>
+    <?php view('layout/cart_panel', ['summary' => $summary, 'recommendations' => $recommendations, 'variant' => 'page']); ?>
   </div>
 </section>
 
-<?php view('layouts/footer'); ?>
+<?php view('layout/footer'); ?>

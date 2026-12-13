@@ -1,4 +1,4 @@
-<?php view('layouts/header', ['title' => 'Access denied']); ?>
+<?php view('layout/header', ['title' => 'Access denied']); ?>
 <section class="section">
   <div class="container error-page">
     <span class="error-page__code">403</span>
@@ -7,4 +7,4 @@
     <a class="btn btn--red" href="<?= e(url('index.php')) ?>">Back to the shop</a>
   </div>
 </section>
-<?php view('layouts/footer'); ?>
+<?php view('layout/footer'); ?>

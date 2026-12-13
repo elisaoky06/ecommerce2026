@@ -3,3 +3,6 @@ Options -Indexes -ExecCGI
 <FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|shtml)$">
     Require all denied
 </FilesMatch>
+
+# 3D models
+AddType model/gltf-binary .glb

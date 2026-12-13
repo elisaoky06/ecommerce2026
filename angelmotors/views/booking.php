@@ -1,5 +1,25 @@
 <?php
-view('layouts/header', ['title' => $title, 'nav' => $nav]);
+require_once __DIR__ . '/../settings/core.php';
+Auth::requireLogin();
+
+$bookings = new Booking();
+$booking = $bookings->findForCustomer(input_str($_GET, 'ref'), (int) Auth::id());
+if (!$booking) {
+    http_response_code(404);
+    view('errors/404', ['message' => "We couldn't find that booking"]);
+    exit;
+}
+
+// Data for the page below.
+extract([
+    'title'   => 'Booking ' . $booking['booking_ref'],
+    'nav'     => 'book',
+    'booking' => $booking,
+    'history' => $bookings->history((int) $booking['id']),
+    'isNew'   => !empty($_GET['new']),
+]);
+
+view('layout/header', ['title' => $title, 'nav' => $nav]);
 
 $steps = ['pending' => 'Requested', 'confirmed' => 'Confirmed', 'in_progress' => 'In progress', 'completed' => 'Completed'];
 $keys = array_keys($steps);
@@ -11,7 +31,7 @@ $canCancel = in_array($booking['status'], ['pending', 'confirmed'], true);
 
 <section class="page-head">
   <div class="container">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="<?= e(url('account.php')) ?>">My account</a><span>/</span><span aria-current="page">Booking <?= e($booking['booking_ref']) ?></span></nav>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="<?= e(url('views/account.php')) ?>">My account</a><span>/</span><span aria-current="page">Booking <?= e($booking['booking_ref']) ?></span></nav>
   </div>
 </section>
 
@@ -70,7 +90,14 @@ $canCancel = in_array($booking['status'], ['pending', 'confirmed'], true);
             <dt>When</dt><dd><?= e($when) ?></dd>
             <dt>Vehicle</dt><dd><?= e($booking['vehicle_label']) ?></dd>
             <dt>Takes about</dt><dd><?= (int) $booking['duration_minutes'] ?> minutes</dd>
-            <dt>Price</dt><dd><?= $booking['quoted_price'] !== null ? '<strong>' . e(money($booking['quoted_price'])) . '</strong> (quoted)' : ($booking['price_from'] !== null ? 'From ' . e(money($booking['price_from'])) : 'Quote on inspection') ?></dd>
+            <?php $tech = $booking['technician_id'] ? (new User())->findById((int) $booking['technician_id']) : null; ?>
+            <dt>Technician</dt><dd><?= $tech ? e($tech['first_name'] . ' ' . $tech['last_name']) . ($booking['status'] === 'pending' ? ' <span class="muted">(waiting to confirm)</span>' : '') : '<span class="muted">Assigned when confirmed</span>' ?></dd>
+            <?php if ($booking['payment_status'] === 'paid'): ?>
+              <dt>Paid</dt><dd><strong><?= e(money($booking['amount_paid'])) ?></strong> <span class="muted">(<?= e(ucwords(str_replace('_', ' ', (string) $booking['payment_method']))) ?>)</span>
+                <br><a class="btn btn--dark btn--sm" style="margin-top:8px" href="<?= e(url('views/receipt.php?ref=' . rawurlencode($booking['booking_ref']))) ?>">View receipt</a></dd>
+            <?php else: ?>
+              <dt>Price</dt><dd><?= $booking['quoted_price'] !== null ? '<strong>' . e(money($booking['quoted_price'])) . '</strong> (quoted)' : ($booking['price_from'] !== null ? 'From ' . e(money($booking['price_from'])) : 'Quote on inspection') ?></dd>
+            <?php endif; ?>
             <?php if ($booking['customer_notes']): ?><dt>Your notes</dt><dd><?= e($booking['customer_notes']) ?></dd><?php endif; ?>
           </dl>
         </section>
@@ -82,7 +109,7 @@ $canCancel = in_array($booking['status'], ['pending', 'confirmed'], true);
         </section>
 
         <?php if ($canCancel): ?>
-          <form class="panel panel--danger" method="post" action="<?= e(url('actions/booking.php')) ?>" data-confirm="Cancel this booking?">
+          <form class="panel panel--danger" method="post" action="<?= e(url('actions/booking_action.php')) ?>" data-confirm="Cancel this booking?">
             <?= csrf_field() ?>
             <input type="hidden" name="op" value="cancel"><input type="hidden" name="ref" value="<?= e($booking['booking_ref']) ?>">
             <h2 class="h4">Can't make it?</h2>
@@ -91,10 +118,10 @@ $canCancel = in_array($booking['status'], ['pending', 'confirmed'], true);
           </form>
         <?php endif; ?>
 
-        <a class="btn btn--outline btn--block" href="<?= e(url('book-service.php')) ?>">Book another service</a>
+        <a class="btn btn--outline btn--block" href="<?= e(url('views/book_service.php')) ?>">Book another service</a>
       </div>
     </div>
   </div>
 </section>
 
-<?php view('layouts/footer'); ?>
+<?php view('layout/footer'); ?>

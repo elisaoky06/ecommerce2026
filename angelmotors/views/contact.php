@@ -1,5 +1,18 @@
 <?php
-view('layouts/header', ['title' => $title, 'nav' => $nav, 'maps' => $maps, 'metaDescription' => $metaDescription]);
+require_once __DIR__ . '/../settings/core.php';
+
+// Data for the page below.
+extract([
+    'title'           => 'Contact us',
+    'nav'             => 'contact',
+    'maps'            => true,
+    'metaDescription' => 'Visit, call or message AngelMotors. Find our workshop on the map and get directions.',
+    'errors'          => take_errors(),
+    'user'            => Auth::user(),
+    'shop'            => shop_location(),
+]);
+
+view('layout/header', ['title' => $title, 'nav' => $nav, 'maps' => $maps, 'metaDescription' => $metaDescription]);
 
 $phone    = (string) config('business.phone', '');
 $email    = (string) config('business.email', '');
@@ -43,7 +56,7 @@ $err = fn (string $k) => isset($errors[$k]) ? 'has-error' : '';
         <?php endif; ?>
       </div>
 
-      <form class="contact-form" id="message" method="post" action="<?= e(url('actions/contact.php')) ?>" novalidate>
+      <form class="contact-form" id="message" method="post" action="<?= e(url('actions/contact_action.php')) ?>" novalidate>
         <?= csrf_field() ?>
         <p class="contact-form__title">Chat with us or fill out this form:</p>
         <!-- Spam trap: real visitors never see or fill this field -->
@@ -83,12 +96,7 @@ $err = fn (string $k) => isset($errors[$k]) ? 'has-error' : '';
       <div class="map map--wide" data-map data-lat="<?= e((string) $shop['lat']) ?>" data-lng="<?= e((string) $shop['lng']) ?>" data-zoom="<?= (int) $shop['zoom'] ?>" data-label="AngelMotors" data-style="light"></div>
       <a class="btn btn--red btn--sm find-us__open" href="<?= e(directions_url()) ?>" target="_blank" rel="noopener"><?= icon('pin') ?> Open in Google Maps</a>
     </div>
-    <div class="find-us__photos">
-      <img src="<?= e(asset('img/photos/workshop-tools.jpg')) ?>" alt="Inside the AngelMotors workshop" loading="lazy">
-      <img src="<?= e(asset('img/photos/svc-full.jpg')) ?>" alt="Mechanic at work" loading="lazy">
-      <img src="<?= e(asset('img/photos/hero-garage.jpg')) ?>" alt="Car in the service bay" loading="lazy">
-    </div>
   </div>
 </section>
 
-<?php view('layouts/footer'); ?>
+<?php view('layout/footer'); ?>

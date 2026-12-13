@@ -17,18 +17,35 @@ function e($value): string
 // ---------------------------------------------------------------------
 // URLs
 // ---------------------------------------------------------------------
-/** url('shop.php') -> "/angelmotors/shop.php" locally, "/shop.php" in production */
+/** url('views/shop.php') -> "/angelmotors/shop.php" locally, "/shop.php" in production */
 function url(string $path = ''): string
 {
     return BASE_URL . '/' . ltrim($path, '/');
 }
 
-/** asset('css/app.css') -> cache-busted URL to assets/css/app.css */
+/**
+ * Full address of a page, e.g. for Paystack's return link.
+ * Uses app.base_url when it is a full https:// address; otherwise the current host.
+ */
+function absolute_url(string $path = ''): string
+{
+    if (preg_match('#^https?://#', BASE_URL)) {
+        return url($path);
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    if (!preg_match('/^[A-Za-z0-9.-]+(:\d+)?$/', $host)) {
+        $host = 'localhost';
+    }
+    return ($https ? 'https://' : 'http://') . $host . url($path);
+}
+
+/** asset('css/app.css') -> cache-busted URL to css/app.css (also js/, images/, fonts/) */
 function asset(string $path): string
 {
-    $file = APP_ROOT . '/assets/' . ltrim($path, '/');
+    $file = APP_ROOT . '/' . ltrim($path, '/');
     $version = is_file($file) ? (string) filemtime($file) : '1';
-    return url('assets/' . ltrim($path, '/')) . '?v=' . $version;
+    return url(ltrim($path, '/')) . '?v=' . $version;
 }
 
 function redirect(string $path): void
@@ -83,6 +100,17 @@ function require_post(): void
 function flash(string $type, string $message): void
 {
     $_SESSION['_flash'][] = ['type' => $type, 'message' => $message];
+}
+
+/** Validation failed: say what is wrong in the banner too (the field may be off-screen). */
+function flash_errors(array $errors): void
+{
+    $messages = array_values(array_unique(array_map('strval', $errors)));
+    $text = 'Please fix: ' . implode(' ', array_slice($messages, 0, 3));
+    if (count($messages) > 3) {
+        $text .= ' (and ' . (count($messages) - 3) . ' more, highlighted below)';
+    }
+    flash('error', $text);
 }
 
 function get_flashes(): array
@@ -166,15 +194,23 @@ function query_url(string $path, array $params = []): string
     return url($path) . ($params ? '?' . http_build_query($params) : '');
 }
 
-/** The current request as a path relative to BASE_URL, e.g. "shop.php?page=2". */
+/** The current request as a path relative to BASE_URL, e.g. "views/shop.php?page=2". */
 function current_relative_url(): string
 {
     $uri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
-    $base = parse_url(BASE_URL, PHP_URL_PATH) ?: '';
-    if ($base !== '' && str_starts_with($uri, $base)) {
-        $uri = substr($uri, strlen($base));
+    $path = rawurldecode((string) (parse_url($uri, PHP_URL_PATH) ?? '/')); // "%7E" -> "~"
+    $query = (string) (parse_url($uri, PHP_URL_QUERY) ?? '');
+    $base = rawurldecode(parse_url(BASE_URL, PHP_URL_PATH) ?: '');
+
+    if ($base === '' || stripos($path, $base . '/') === 0 || strcasecmp($path, $base) === 0) {
+        $relative = ltrim(substr($path, strlen($base)), '/');
+    } else {
+        // Could not match the base path: use the running script's location inside the app.
+        $script = str_replace('\\', '/', (string) realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')));
+        $root = str_replace('\\', '/', (string) realpath(APP_ROOT));
+        $relative = ($script !== '' && stripos($script, $root . '/') === 0) ? substr($script, strlen($root) + 1) : '';
     }
-    return ltrim($uri, '/');
+    return $relative . ($query !== '' && $relative !== '' ? '?' . $query : '');
 }
 
 /**
@@ -252,6 +288,48 @@ function shop_location(): array
         'lng'  => (float) ($map['lng'] ?? -0.1713),
         'zoom' => (int) ($map['zoom'] ?? 16),
     ];
+}
+
+/** Delivery pricing from settings/config.php ('shop' => ['delivery' => [...]]), with defaults. */
+function delivery_rates(): array
+{
+    $d = (array) config('shop.delivery', []);
+    return [
+        'base_fee'    => (float) ($d['base_fee'] ?? 20),
+        'base_km'     => (float) ($d['base_km'] ?? 3),
+        'per_km'      => (float) ($d['per_km'] ?? 4),
+        'road_factor' => (float) ($d['road_factor'] ?? 1.3),
+        'max_km'      => (float) ($d['max_km'] ?? 0),
+    ];
+}
+
+/**
+ * Estimated road distance in km from the shop to a point: straight-line
+ * (haversine) distance times a road factor, since roads are not straight.
+ */
+function delivery_distance_km(float $lat, float $lng): float
+{
+    $shop = shop_location();
+    $dLat = deg2rad($lat - $shop['lat']);
+    $dLng = deg2rad($lng - $shop['lng']);
+    $a = sin($dLat / 2) ** 2 + cos(deg2rad($shop['lat'])) * cos(deg2rad($lat)) * sin($dLng / 2) ** 2;
+    $straight = 2 * 6371.0 * asin(min(1.0, sqrt($a)));
+    return round($straight * delivery_rates()['road_factor'], 1);
+}
+
+/** Fee in GHS: base_fee covers the first base_km, then per_km for each extra km, rounded up to a whole cedi. */
+function delivery_fee_for_km(float $km): float
+{
+    $r = delivery_rates();
+    return (float) ceil($r['base_fee'] + max(0.0, $km - $r['base_km']) * $r['per_km']);
+}
+
+/** Short wording of the pricing, for the product page and FAQ. */
+function delivery_rates_text(): string
+{
+    $r = delivery_rates();
+    return money($r['base_fee']) . ' for the first ' . (0 + $r['base_km']) . ' km from our shop, then '
+        . money($r['per_km']) . ' per extra km';
 }
 
 /** Google Maps directions link to the shop (opens the app on phones). */

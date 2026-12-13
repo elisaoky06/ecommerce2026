@@ -1,5 +1,26 @@
 <?php
-view('layouts/header', ['title' => $title, 'nav' => $nav, 'metaDescription' => $metaDescription]);
+require_once __DIR__ . '/../settings/core.php';
+
+$groups = (new Faq())->grouped();
+
+// Structured data so search engines can show the questions in results.
+$schema = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => []];
+foreach ($groups as $items) {
+    foreach ($items as $f) {
+        $schema['mainEntity'][] = ['@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']]];
+    }
+}
+
+// Data for the page below.
+extract([
+    'title'           => 'Frequently asked questions',
+    'nav'             => 'faq',
+    'metaDescription' => 'Answers about ordering car parts, delivery, payment, vehicle fitment, servicing and returns at AngelMotors.',
+    'groups'          => $groups,
+    'schema'          => $schema,
+]);
+
+view('layout/header', ['title' => $title, 'nav' => $nav, 'metaDescription' => $metaDescription]);
 
 $icons = [
     'Orders & delivery' => 'truck', 'Payments' => 'card', 'Parts & fitment' => 'car',
@@ -65,11 +86,11 @@ $total = array_sum(array_map('count', $groups));
         <div class="faq-help__actions">
           <?php if ($phone): ?><a class="btn btn--red" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= icon('phone') ?> Call <?= e($phone) ?></a><?php endif; ?>
           <?php if ($whatsapp): ?><a class="btn btn--outline-light" href="https://wa.me/<?= e($whatsapp) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> WhatsApp</a><?php endif; ?>
-          <a class="btn btn--outline-light" href="<?= e(url('contact.php#message')) ?>"><?= icon('mail') ?> Send a message</a>
+          <a class="btn btn--outline-light" href="<?= e(url('views/contact.php#message')) ?>"><?= icon('mail') ?> Send a message</a>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<?php view('layouts/footer'); ?>
+<?php view('layout/footer'); ?>
