@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../settings/core.php';
 
 if (Auth::check()) {
@@ -50,10 +56,7 @@ view('layout/header', ['title' => $title, 'minimal' => 'split']); ?>
           </div>
           <div class="field <?= isset($errors['password_confirm']) ? 'has-error' : '' ?>">
             <label for="password_confirm">Confirm password</label>
-            <div class="password-wrap">
-              <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required maxlength="72">
-              <button type="button" class="password-toggle" aria-label="Show password"><?= icon('eye') ?></button>
-            </div>
+            <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required maxlength="72">
             <?= field_error($errors, 'password_confirm') ?>
           </div>
         </div>

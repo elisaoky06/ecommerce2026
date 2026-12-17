@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Service bookings. The customer booking form arrives in step 6;
  * the admin schedule and status updates are here.
@@ -37,6 +43,14 @@ final class Booking extends Model
               ORDER BY b.booking_date, b.time_slot
               LIMIT {$limit}"
         );
+    }
+
+    public function countOn(string $date): int
+    {
+        return (int) $this->run(
+            "SELECT COUNT(*) FROM am_bookings WHERE booking_date = ? AND status <> 'cancelled'",
+            [$date]
+        )->fetchColumn();
     }
 
     public function countByStatus(string $status): int

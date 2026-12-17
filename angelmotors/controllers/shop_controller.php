@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Shop listing: reads and validates the query string, keeps the shopper's
  * chosen vehicle in the session, runs the product search, and prepares

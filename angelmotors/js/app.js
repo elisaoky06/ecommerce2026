@@ -1,3 +1,9 @@
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /* AngelMotors front-end behaviour. Vanilla JS, no dependencies.
    Every feature checks for its elements first, so this one file is safe on every page. */
 (function () {
@@ -207,30 +213,6 @@
     btn.classList.toggle('is-on', show);
     btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   }));
-
-  /* ---------- New password + confirm: live, separate messages ----------
-     Rules message belongs to the password; "do not match" only to the confirm box,
-     and only once something has been typed there. Old server errors clear as you type. */
-  const pw = $('#password[autocomplete="new-password"]');
-  const pw2 = $('#password_confirm');
-  if (pw && pw2) {
-    const rules = (v) => v.length >= 8 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v) && /[^A-Za-z0-9]/.test(v);
-    const say = (input, msg) => {
-      const field = input.closest('.field');
-      let p = field.querySelector('.field-error');
-      if (!msg) { if (p) p.remove(); field.classList.remove('has-error'); return; }
-      if (!p) { p = document.createElement('p'); p.className = 'field-error'; field.appendChild(p); }
-      p.textContent = msg;
-      field.classList.add('has-error');
-    };
-    const rulesMsg = 'Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number and a symbol (e.g. ! @ # ?).';
-    const checkMatch = () => say(pw2, pw2.value && pw2.value !== pw.value ? 'Passwords do not match.' : '');
-    // While typing: clear the rules message as soon as the password is good (no nagging mid-word).
-    pw.addEventListener('input', () => { if (!pw.value || rules(pw.value)) say(pw, ''); checkMatch(); });
-    // On leaving the box: show the rules message if it still isn't good.
-    pw.addEventListener('blur', () => say(pw, pw.value && !rules(pw.value) ? rulesMsg : ''));
-    pw2.addEventListener('input', checkMatch);
-  }
 
   /* ---------- Confirm before destructive actions ----------
      <form data-confirm="Remove this?" data-confirm-ok="Remove"> or the same attributes on a submit button.
@@ -630,88 +612,6 @@
         confirmDialog('Your map pin is about ' + wrap.dataset.mismatch + ' km from the address you typed. Our rider will deliver to the pin, and the fee is based on the pin. Place the order anyway?', 'Place order')
           .then((ok) => { if (ok) { form.dataset.addrConfirmed = '1'; form.requestSubmit ? form.requestSubmit() : form.submit(); } else mismatchBox.scrollIntoView({ block: 'center' }); });
       });
-
-      /* ---- Search box, like Google Maps: suggestions while typing, pick one to move the pin ----
-         Photon (photon.komoot.io, OpenStreetMap data, made for search-as-you-type), limited to Ghana
-         and ranked by distance from the shop. Falls back to Nominatim when Photon is unavailable. */
-      const search = $('[data-map-search]', wrap);
-      if (search) {
-        const input = $('input', search), list = $('ul', search);
-        const ghana = '-3.26,4.74,1.20,11.17';
-        let results = [], active = -1, sTimer = null, seq = 0;
-        const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; };
-        const label = (p) => {
-          const main = p.name || [p.housenumber, p.street].filter(Boolean).join(' ') || p.city || p.state || 'Unnamed place';
-          const sub = [p.street && p.name ? p.street : '', p.district || p.locality || '', p.city && p.city !== main ? p.city : '', p.state || '']
-            .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
-          return { main, sub };
-        };
-        const render = () => {
-          list.innerHTML = '';
-          if (!results.length) {
-            const li = document.createElement('li'); li.className = 'map-search__empty';
-            li.textContent = 'No places found in Ghana. Try a nearby landmark, or tap the map.';
-            list.append(li);
-          }
-          results.forEach((r, i) => {
-            const li = document.createElement('li');
-            li.setAttribute('role', 'option'); li.id = 'map-search-opt-' + i;
-            li.className = 'map-search__item' + (i === active ? ' is-active' : '');
-            const b = document.createElement('strong'); b.textContent = r.main;
-            const s = document.createElement('span'); s.textContent = r.sub;
-            li.append(b, s);
-            li.addEventListener('mousedown', (e) => { e.preventDefault(); choose(i); });
-            list.append(li);
-          });
-          list.hidden = false; input.setAttribute('aria-expanded', 'true');
-          input.setAttribute('aria-activedescendant', active >= 0 ? 'map-search-opt-' + active : '');
-        };
-        const choose = (i) => {
-          const r = results[i]; if (!r) return;
-          input.value = r.main + (r.sub ? ', ' + r.sub : '');
-          close();
-          setPin([r.lat, r.lng], 17);
-          // Fill the address fields if the customer hasn't typed them yet.
-          const addr = field('delivery_address'), city = field('delivery_city');
-          if (addr && !addr.value.trim()) addr.value = r.main;
-          if (city && !city.value.trim() && r.city) city.value = r.city;
-        };
-        const photon = async (q) => {
-          const url = 'https://photon.komoot.io/api/?limit=6&lang=en&bbox=' + ghana
-            + '&lat=' + wrap.dataset.lat + '&lon=' + wrap.dataset.lng + '&q=' + encodeURIComponent(q);
-          const d = await (await fetch(url)).json();
-          return (d.features || []).filter((f) => (f.properties.countrycode || 'GH') === 'GH').map((f) => {
-            const p = f.properties;
-            return { ...label(p), city: p.city || p.district || '', lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] };
-          });
-        };
-        const nominatimSearch = async (q) => {
-          const d = await (await fetch(nominatim + 'search?format=jsonv2&limit=6&countrycodes=gh&addressdetails=1&q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } })).json();
-          return d.map((x) => {
-            const parts = (x.display_name || '').split(',').map((s) => s.trim());
-            return { main: x.name || parts[0], sub: parts.slice(1, 4).join(', '), city: x.address?.city || x.address?.town || x.address?.suburb || '', lat: Number(x.lat), lng: Number(x.lon) };
-          });
-        };
-        const lookup = async () => {
-          const q = input.value.trim();
-          if (q.length < 3) { close(); return; }
-          const mine = ++seq;
-          let found = [];
-          try { found = await photon(q); } catch (e) { try { found = await nominatimSearch(q); } catch (e2) { found = []; } }
-          if (mine !== seq) return; // a newer search is on its way
-          results = found; active = found.length ? 0 : -1; render();
-        };
-        input.addEventListener('input', () => { clearTimeout(sTimer); sTimer = setTimeout(lookup, 300); });
-        input.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') { e.preventDefault(); if (!list.hidden && active >= 0) choose(active); else lookup(); return; } // never submits the order
-          if (list.hidden) return;
-          if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, results.length - 1); render(); }
-          if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); render(); }
-          if (e.key === 'Escape') close();
-        });
-        input.addEventListener('blur', () => setTimeout(close, 150));
-        input.addEventListener('focus', () => { if (results.length && input.value.trim().length >= 3) render(); });
-      }
 
       if (hasPin) setPin(start);
       if (typedAddress()) geocode();

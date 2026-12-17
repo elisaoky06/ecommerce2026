@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Login and registration logic. Actions call these and decide where to redirect.
  * Each method returns [?array $user, array $errors].
@@ -88,7 +94,6 @@ final class AuthController
 
         // No automatic login: the customer is sent to the login page to sign in.
         $user = $this->users->findById($id);
-        WelcomeMail::send($user['email'], $user['first_name'], 'customer');
 
         return [$user, []];
     }

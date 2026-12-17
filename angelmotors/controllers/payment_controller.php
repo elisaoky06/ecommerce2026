@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Online payment flow (Paystack):
  *   start()   -> records a payment attempt and returns Paystack's payment page URL

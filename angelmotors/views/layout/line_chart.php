@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Line chart: this period (solid) vs the previous period (dashed), with a hover crosshair + tooltip.
  * Variables: $series (from AdminStats::salesSeries), $prev (optional, same shape), $label (aria label),

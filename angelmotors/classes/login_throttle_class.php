@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Slows down password guessing: after 3 wrong passwords for the same email
  * from the same IP, login is refused for 10 minutes (counted from the last
@@ -20,7 +26,10 @@ final class LoginThrottle
 
     public function __construct(string $email)
     {
-        $dir = storage_dir('cache/throttle');
+        $dir = APP_ROOT . '/storage/cache/throttle';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
         $key = hash('sha256', strtolower(trim($email)) . '|' . ($_SERVER['REMOTE_ADDR'] ?? ''));
         $this->file = $dir . '/' . $key . '.json';
     }

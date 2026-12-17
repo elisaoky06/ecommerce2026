@@ -191,6 +191,14 @@
         "license_url": "https://creativecommons.org/licenses/by/2.0/",
         "source": "https://www.flickr.com/photos/56721991@N06/16963318556"
     },
+    "parts-piston": {
+        "file": "images/parts/piston.jpg",
+        "title": "18SS Engine",
+        "creator": "Photodesaster",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "source": "https://www.flickr.com/photos/30484383@N05/3482654241"
+    },
     "pads-4": {
         "file": "images/products/pads-4.jpg",
         "title": "New brake pads",

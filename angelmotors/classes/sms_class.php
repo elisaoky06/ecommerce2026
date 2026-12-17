@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Sends text messages. Two drivers, set in config.php:
  *
@@ -45,7 +51,10 @@ final class Sms
         }
 
         // Log driver: write the SMS to storage/sms/ for local testing.
-        $dir = storage_dir('sms');
+        $dir = APP_ROOT . '/storage/sms';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
         $file = $dir . '/' . date('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.txt';
         return @file_put_contents($file, "To: +{$to}\n\n{$message}\n") !== false;
     }

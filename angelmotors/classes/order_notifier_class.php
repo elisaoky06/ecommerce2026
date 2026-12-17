@@ -1,4 +1,11 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
+
 /**
  * Automatic customer messages for orders:
  *   paid              -> email with the invoice + SMS "payment received"
@@ -44,6 +51,11 @@ final class OrderNotifier extends Model
         return $this->fetchAll('SELECT * FROM am_order_notifications WHERE order_id = ? ORDER BY created_at, id', [$orderId]);
     }
 
+    public function hasSent(int $orderId, string $kind): bool
+    {
+        return (bool) $this->fetchOne('SELECT 1 FROM am_order_notifications WHERE order_id = ? AND kind = ? LIMIT 1', [$orderId, $kind]);
+    }
+
     // ------------------------------------------------------------------
 
     /** Reserve the message; false if it was already sent (or is being sent) once. */
@@ -84,9 +96,17 @@ final class OrderNotifier extends Model
         $address = implode(', ', array_filter([$o['delivery_address'], $o['delivery_city'], $o['delivery_region']]));
 
         if ($kind === 'paid') {
-            $paid = Invoice::paidPayment($payments);
+            $paid = null;
+            foreach ($payments as $p) {
+                if ($p['status'] === 'success') { $paid = $p; break; }
+            }
+            $slot = OrderAutomation::dispatchSlot($paid['paid_at'] ?? date('Y-m-d H:i:s'));
+            $when = $slot ? OrderAutomation::describeSlot($slot) : null;
             $subject = "Invoice for order {$o['order_number']} (paid)";
-            $intro = Invoice::intro($o, $paid);
+            $intro = "Thank you for your payment. Here is your invoice. "
+                . ($isDelivery
+                    ? 'Your order is now lined up for delivery' . ($when ? " and leaves our shop {$when}" : '') . '. We\'ll email and text you when it\'s on the way.'
+                    : 'Your order is being prepared' . ($when ? " and will be ready for pickup {$when}" : '') . '. We\'ll email and text you when it\'s ready.');
 
             $rows = '';
             $textRows = '';
@@ -125,10 +145,6 @@ final class OrderNotifier extends Model
             $intro = 'Your order is packed and ready to collect. Please bring your order number (' . $o['order_number'] . ').';
             $body = '<p style="margin:0;font-size:14px;color:#6B7079">Pickup at: ' . $e(config('business.address', '')) . '<br>Mon–Sat 8:00–17:00</p>';
             $text = "Hi {$name},\n\n{$intro}\n\nPickup at: " . config('business.address', '') . "\nMon-Sat 8:00-17:00\n\nView your order: {$link}\n";
-        }
-
-        if ($kind === 'paid') {
-            return [$subject, Invoice::html($o, $items, $paid, $intro, $link), $text];
         }
 
         $contact = implode(' · ', array_filter([config('business.phone'), config('business.email'), config('business.address')]));

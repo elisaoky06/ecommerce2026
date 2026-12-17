@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../settings/core.php';
 Auth::requireLogin();
 
@@ -96,14 +102,8 @@ $count = (int) $summary['count'];
             <h3 class="co__sub">Shipping information</h3>
             <div class="map-picker co__map <?= $err('delivery_pin') ?>" data-map-picker data-lat="<?= e((string) $shop['lat']) ?>" data-lng="<?= e((string) $shop['lng']) ?>">
               <div class="map-picker__head">
-                <div><strong>Where should we deliver?</strong><span class="co__muted">Search for your place, tap the map, or use your location to drop a pin. Your delivery fee is based on its distance from our shop.</span></div>
+                <div><strong>Where should we deliver?</strong><span class="co__muted">Tap the map or use your location to drop a pin. Your delivery fee is based on its distance from our shop.</span></div>
                 <button type="button" class="co__link-btn" data-locate><?= icon('pin') ?> Use my location</button>
-              </div>
-              <div class="map-search" data-map-search>
-                <span class="map-search__icon" aria-hidden="true"><?= icon('search') ?></span>
-                <input type="search" class="map-search__input" placeholder="Search a place, street or landmark (e.g. Madina Zongo Junction)" autocomplete="off" enterkeyhint="search"
-                       role="combobox" aria-label="Search for your delivery location" aria-autocomplete="list" aria-expanded="false" aria-controls="map-search-list">
-                <ul class="map-search__list" id="map-search-list" role="listbox" hidden></ul>
               </div>
               <div class="map map--picker" data-map-canvas role="application" aria-label="Delivery location map"></div>
               <p class="map-picker__status co__muted" data-map-status><?= $val('delivery_lat') !== '' ? 'Pin set.' : 'No pin yet.' ?></p>
@@ -183,7 +183,7 @@ $count = (int) $summary['count'];
             <label class="co__option <?= $online ? '' : 'is-disabled' ?>">
               <input type="radio" name="payment_method" value="online" <?= $online ? ($payPick === 'online' ? 'checked' : '') : 'disabled' ?>>
               <span class="co__radio"></span>
-              <span class="co__option-text"><strong>Pay online now</strong><small>Mobile Money, Visa or Mastercard on Paystack's secure page<?= $online ? '' : ' · coming soon' ?></small></span>
+              <span class="co__option-text"><strong>Pay online now</strong><small>Mobile Money, Visa or Mastercard on Paystack's secure page<?= $online ? (Paystack::testMode() ? ' · <b class="test-pill">Test mode: no real money</b>' : '') : ' · coming soon' ?></small></span>
               <span class="co__option-icons"><span class="paymark">VISA</span><span class="paymark paymark--mc"><i></i><i></i></span></span>
             </label>
           </div>

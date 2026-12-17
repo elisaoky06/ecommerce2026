@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Admin: validation and saving for categories, brands and vehicle makes/models.
  * Each method returns an array of field errors (empty on success).

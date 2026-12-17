@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Admin layout (top). Variables: $title, $section (active sidebar key).
  * Light sidebar with grouped menu and profile card; top bar with breadcrumb and search.

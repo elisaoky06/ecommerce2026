@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Checkout: validates the delivery/contact form and places the order.
  * Orders are created as pending + unpaid. If the customer chose to pay online,

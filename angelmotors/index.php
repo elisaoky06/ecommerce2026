@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/settings/core.php';
 
 // Business stats (claims about the business). Override in config.php under
@@ -233,7 +239,7 @@ $more = array_values(array_filter(array_keys($cats), fn ($s) => !in_array($s, ['
     <p class="mono-label">Visit the workshop</p>
     <h2 class="display">Find us</h2>
     <p><?= e((string) config('business.address', '')) ?><br>Mon–Sat 8:00–17:00 · Sunday closed</p>
-    <?php if (config('business.phone')): ?><p><a href="tel:<?= e(preg_replace('/[^\d+]/', '', (string) config('business.phone'))) ?>"><?= e((string) config('business.phone')) ?></a></p><?php endif; ?>
+    <?php if (config('business.phone')): ?><p><a href="https://wa.me/<?= e(preg_replace('/\D/', '', (string) config('business.phone'))) ?>" target="_blank" rel="noopener"><?= e((string) config('business.phone')) ?></a></p><?php endif; ?>
     <a class="see-link" href="<?= e(directions_url()) ?>" target="_blank" rel="noopener">Get directions <span aria-hidden="true">⟶</span></a>
   </div>
   <div class="map find2__map" data-map data-lat="<?= e((string) $shop['lat']) ?>" data-lng="<?= e((string) $shop['lng']) ?>" data-zoom="<?= (int) $shop['zoom'] ?>" data-label="AngelMotors" data-style="light"></div>

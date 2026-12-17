@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Customer-facing layout (top). Variables:
  *   $title  page title (optional)
@@ -87,7 +93,7 @@ $logoSvg = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 23 16 8l7 15
       <a href="<?= e($link) ?>" target="_blank" rel="noopener"><?= e(['facebook' => 'FB', 'instagram' => 'INST', 'tiktok' => 'TT'][$network] ?? strtoupper($network)) ?></a>
     <?php endforeach; ?>
     <?php if ($whatsapp): ?><a href="https://wa.me/<?= e($whatsapp) ?>" target="_blank" rel="noopener">WA</a><?php endif; ?>
-    <?php if ($phone): ?><a href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>">TEL</a><?php endif; ?>
+    <?php if ($phone): ?><a href="https://wa.me/<?= e(preg_replace('/\D/', '', $phone)) ?>" target="_blank" rel="noopener">TEL</a><?php endif; ?>
   </div>
   <div class="rail__mobile-actions">
     <a class="icon-btn cart-link" href="<?= e(url('views/cart.php')) ?>" aria-label="Cart"><?= icon('cart') ?><span class="cart-badge" data-cart-count <?= $cartCount ? '' : 'hidden' ?>><?= $cartCount ?></span></a>
@@ -107,7 +113,7 @@ $logoSvg = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 23 16 8l7 15
     <div class="menu__aside">
       <p class="mono-label">Visit</p>
       <p><?= e($address) ?><br>Mon–Sat 8:00–17:00</p>
-      <?php if ($phone): ?><p class="mono-label">Call</p><p><a href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a></p><?php endif; ?>
+      <?php if ($phone): ?><p class="mono-label">Call</p><p><a href="https://wa.me/<?= e(preg_replace('/\D/', '', $phone)) ?>" target="_blank" rel="noopener"><?= e($phone) ?></a></p><?php endif; ?>
       <?php if ($email): ?><p class="mono-label">Email</p><p><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></p><?php endif; ?>
       <?php if ($user): ?>
         <form action="<?= e(url('actions/logout_action.php')) ?>" method="post"><?= csrf_field() ?><button class="menu__logout" type="submit">Log out ⟶</button></form>

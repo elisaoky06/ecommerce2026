@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Product card (clean catalogue style): photos edge to edge, then name and price.
  * Up to 4 photos: swipe on touch screens, arrows on hover with a mouse.

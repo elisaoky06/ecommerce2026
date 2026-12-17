@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Global helper functions: escaping, URLs, redirects, CSRF, flash messages.
  * Loaded by settings/core.php.
@@ -102,17 +108,6 @@ function flash(string $type, string $message): void
     $_SESSION['_flash'][] = ['type' => $type, 'message' => $message];
 }
 
-/** Validation failed: say what is wrong in the banner too (the field may be off-screen). */
-function flash_errors(array $errors): void
-{
-    $messages = array_values(array_unique(array_map('strval', $errors)));
-    $text = 'Please fix: ' . implode(' ', array_slice($messages, 0, 3));
-    if (count($messages) > 3) {
-        $text .= ' (and ' . (count($messages) - 3) . ' more, highlighted below)';
-    }
-    flash('error', $text);
-}
-
 function get_flashes(): array
 {
     $messages = $_SESSION['_flash'] ?? [];
@@ -198,19 +193,11 @@ function query_url(string $path, array $params = []): string
 function current_relative_url(): string
 {
     $uri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
-    $path = rawurldecode((string) (parse_url($uri, PHP_URL_PATH) ?? '/')); // "%7E" -> "~"
-    $query = (string) (parse_url($uri, PHP_URL_QUERY) ?? '');
-    $base = rawurldecode(parse_url(BASE_URL, PHP_URL_PATH) ?: '');
-
-    if ($base === '' || stripos($path, $base . '/') === 0 || strcasecmp($path, $base) === 0) {
-        $relative = ltrim(substr($path, strlen($base)), '/');
-    } else {
-        // Could not match the base path: use the running script's location inside the app.
-        $script = str_replace('\\', '/', (string) realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')));
-        $root = str_replace('\\', '/', (string) realpath(APP_ROOT));
-        $relative = ($script !== '' && stripos($script, $root . '/') === 0) ? substr($script, strlen($root) + 1) : '';
+    $base = parse_url(BASE_URL, PHP_URL_PATH) ?: '';
+    if ($base !== '' && str_starts_with($uri, $base)) {
+        $uri = substr($uri, strlen($base));
     }
-    return $relative . ($query !== '' && $relative !== '' ? '?' . $query : '');
+    return ltrim($uri, '/');
 }
 
 /**

@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Bootstrap: include this at the top of every entry point
  * (pages in the project root, admin/, and actions/).
@@ -10,27 +16,6 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-
-/**
- * A writable folder for app files (login locks, logs, saved emails, ...): storage/<sub>.
- * Some servers (e.g. the school server) don't let PHP write into uploaded folders;
- * then the server's temp folder is used instead, so nothing silently stops working.
- */
-function storage_dir(string $sub): string
-{
-    $dir = APP_ROOT . '/storage/' . $sub;
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0775, true);
-    }
-    if (is_dir($dir) && is_writable($dir)) {
-        return $dir;
-    }
-    $tmp = rtrim(sys_get_temp_dir(), '/\\') . '/angelmotors-' . substr(hash('sha256', APP_ROOT), 0, 12) . '/' . $sub;
-    if (!is_dir($tmp)) {
-        @mkdir($tmp, 0700, true);
-    }
-    return $tmp;
-}
 
 // ---------------------------------------------------------------------
 // Config
@@ -52,39 +37,6 @@ if (is_file(APP_ROOT . '/settings/db_cred.php')) {
         'user' => DB_USER,
         'pass' => DB_PASS,
     ]);
-}
-
-// Paystack secret key lives in settings/paystack_cred.php (test or live key).
-if (is_file(APP_ROOT . '/settings/paystack_cred.php')) {
-    require_once APP_ROOT . '/settings/paystack_cred.php';
-    if (defined('PAYSTACK_SECRET_KEY') && PAYSTACK_SECRET_KEY !== '') {
-        $GLOBALS['__config']['paystack']['secret_key'] = trim(PAYSTACK_SECRET_KEY);
-    }
-}
-
-// Email login lives in settings/mail_cred.php (Gmail + app password). When filled in,
-// every email is really sent through Gmail with PHPMailer.
-if (is_file(APP_ROOT . '/settings/mail_cred.php')) {
-    require_once APP_ROOT . '/settings/mail_cred.php';
-    // On XAMPP (localhost) emails stay in storage/mail/ unless MAIL_SEND_LOCALLY is true:
-    // antivirus such as Avast's Mail Shield blocks Gmail's secure connection on this PC.
-    $isLocal = PHP_SAPI === 'cli' || in_array(strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]), ['localhost', '127.0.0.1', '::1'], true);
-    $sendHere = !$isLocal || (defined('MAIL_SEND_LOCALLY') && MAIL_SEND_LOCALLY);
-    if ($sendHere && defined('MAIL_USER') && MAIL_USER !== '' && defined('MAIL_PASS') && MAIL_PASS !== '') {
-        $GLOBALS['__config']['mail'] = array_merge($GLOBALS['__config']['mail'] ?? [], [
-            'driver' => 'smtp',
-            'from'   => MAIL_USER,
-            // The name people see in their inbox (the address itself stays the Gmail address).
-            'from_name' => defined('MAIL_FROM_NAME') && MAIL_FROM_NAME !== '' ? MAIL_FROM_NAME : 'AngelMotors',
-            'smtp'   => [
-                'host'       => 'smtp.gmail.com',
-                'port'       => 587,
-                'encryption' => 'tls',
-                'username'   => MAIL_USER,
-                'password'   => str_replace(' ', '', MAIL_PASS),
-            ],
-        ]);
-    }
 }
 
 /**
@@ -111,7 +63,7 @@ if (config('env') === 'production') {
     error_reporting(E_ALL);
     ini_set('display_errors', '0');
     ini_set('log_errors', '1');
-    ini_set('error_log', storage_dir('logs') . '/php-error.log');
+    ini_set('error_log', APP_ROOT . '/storage/logs/php-error.log');
 } else {
     error_reporting(E_ALL);
     ini_set('display_errors', '1');
@@ -122,23 +74,6 @@ if (config('env') === 'production') {
 // ---------------------------------------------------------------------
 function detect_base_path(): string
 {
-    // Preferred: compare the requested URL path with the script's file path. This also works
-    // for per-user folders such as /~elisa.okyere/angelmotors on the school server, where
-    // the app is not inside DOCUMENT_ROOT.
-    $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-    $scriptFile = realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) ?: '';
-    $root = realpath(APP_ROOT) ?: APP_ROOT;
-    $scriptFile = str_replace('\\', '/', $scriptFile);
-    $root = rtrim(str_replace('\\', '/', $root), '/');
-    if ($scriptName !== '' && $scriptFile !== '' && stripos($scriptFile, $root . '/') === 0) {
-        $relative = substr($scriptFile, strlen($root));           // e.g. "/views/login.php"
-        $len = strlen($relative);
-        if (strcasecmp(substr($scriptName, -$len), $relative) === 0) {
-            return rtrim(substr($scriptName, 0, -$len), '/');   // e.g. "/~elisa.okyere/angelmotors"
-        }
-    }
-
-    // Fallback: the app folder's position inside DOCUMENT_ROOT.
     $docRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '';
     $appRoot = realpath(APP_ROOT) ?: APP_ROOT;
     $docRoot = rtrim(str_replace('\\', '/', $docRoot), '/');
@@ -211,7 +146,6 @@ const PUBLIC_SCRIPTS = [
     'actions/login_action.php', 'actions/register_action.php', 'actions/logout_action.php',
     'actions/forgot_password_action.php', 'actions/reset_password_action.php',
     'actions/paystack_webhook_action.php', // called by Paystack's server, which has no login
-    'views/media.php', // photos kept in the database (same as files in uploads/, which are public too)
 ];
 
 function login_gate_enabled(): bool

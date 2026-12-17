@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Customer emails/SMS for service bookings, sent when a technician
  * accepts the job ("confirmed") and when they mark it done and paid ("completed").
@@ -42,9 +48,6 @@ final class BookingNotifier
                 . '<p style="margin:20px 0 0"><a href="' . $e($link) . '" style="display:inline-block;background:#E31E24;color:#fff;text-decoration:none;font-weight:bold;padding:13px 24px">View your booking</a></p></td></tr>'
                 . '</table></td></tr></table></body></html>';
             $text = "Hi {$first},\n\n" . implode("\n", $lines) . "\n\nView your booking: {$link}\n";
-            if ($event === 'completed') {
-                $html = Receipt::html($b); // same white design as the order invoice
-            }
 
             if ($b['customer_email']) {
                 Mailer::send($b['customer_email'], $subject, $html, $text);

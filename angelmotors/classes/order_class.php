@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Customer orders. Checkout (creating orders) arrives in step 5.
  */
@@ -27,6 +33,23 @@ final class Order extends Model
     public function countByStatus(string $status): int
     {
         return (int) $this->run('SELECT COUNT(*) FROM am_orders WHERE status = ?', [$status])->fetchColumn();
+    }
+
+    public function revenueThisMonth(): float
+    {
+        return (float) $this->run(
+            "SELECT COALESCE(SUM(total), 0) FROM am_orders
+              WHERE payment_status = 'paid' AND created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')"
+        )->fetchColumn();
+    }
+
+    public function recent(int $limit = 5): array
+    {
+        $limit = max(1, $limit);
+        return $this->fetchAll(
+            "SELECT o.id, o.order_number, o.status, o.payment_status, o.total, o.created_at, o.contact_name
+               FROM am_orders o ORDER BY o.created_at DESC LIMIT {$limit}"
+        );
     }
 
     // ---------------- Admin ----------------

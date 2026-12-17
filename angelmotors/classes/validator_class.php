@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Small input validator. Keeps the first error per field.
  *
@@ -83,15 +89,8 @@ final class Validator
         return $this;
     }
 
-    /**
-     * Only checks the match when both fields are otherwise fine, so a weak password
-     * shows the password-rules message alone, not "do not match" as well.
-     */
     public function matches(string $key, string $otherKey, string $message): self
     {
-        if (isset($this->errors[$key]) || isset($this->errors[$otherKey])) {
-            return $this;
-        }
         if ($this->value($key) !== $this->value($otherKey)) {
             $this->add($key, $message);
         }

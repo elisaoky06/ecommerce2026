@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /** Account section header + tabs. Variables: $active ('orders' | 'garage' | 'bookings'), $heading */
 $u = Auth::user();
 $tabs = [

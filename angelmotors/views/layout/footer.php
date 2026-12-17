@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 $phone   = (string) config('business.phone', '');
 $email   = (string) config('business.email', '');
 $address = (string) config('business.address', '');
@@ -11,7 +17,7 @@ $footerCategories = empty($minimal) ? (new Category())->topLevel() : [];
 <footer class="site-footer site-footer--minimal">
   <div class="container site-footer__bottom">
     <span>© <?= date('Y') ?> <?= e(config('app.name', 'AngelMotors')) ?> · <?= e($address) ?></span>
-    <span><?php if ($phone): ?>Need help? <a href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a><?php endif; ?></span>
+    <span><?php if ($phone): ?>Need help? <a href="https://wa.me/<?= e(preg_replace('/\D/', '', $phone)) ?>" target="_blank" rel="noopener"><?= e($phone) ?></a><?php endif; ?></span>
   </div>
 </footer>
 <?php else: ?>
@@ -56,7 +62,7 @@ $footerCategories = empty($minimal) ? (new Category())->topLevel() : [];
       <h4>Visit us</h4>
       <ul class="site-footer__contact">
         <?php if ($address): ?><li><?= icon('pin') ?><span><?= e($address) ?></span></li><?php endif; ?>
-        <?php if ($phone): ?><li><?= icon('phone') ?><a href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a></li><?php endif; ?>
+        <?php if ($phone): ?><li><?= icon('phone') ?><a href="https://wa.me/<?= e(preg_replace('/\D/', '', $phone)) ?>" target="_blank" rel="noopener"><?= e($phone) ?></a></li><?php endif; ?>
         <?php if ($email): ?><li><?= icon('mail') ?><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li><?php endif; ?>
         <li><?= icon('clock') ?><span>Mon–Sat 8:00–17:00<br>Sunday closed</span></li>
       </ul>

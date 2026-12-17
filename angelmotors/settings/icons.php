@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Inline SVG line icons (24x24, stroke = currentColor).
  *
@@ -25,6 +31,22 @@ function category_icon(?string $key): string
 {
     return in_array($key, ['brake', 'suspension', 'engine', 'filter', 'oil', 'battery', 'light', 'tyre', 'cooling', 'interior'], true)
         ? $key : 'box';
+}
+
+/** Icon key for a service, chosen from its slug. */
+function service_icon(string $slug): string
+{
+    $map = [
+        'brake' => 'brake', 'suspension' => 'suspension', 'diagnostic' => 'engine', 'engine' => 'engine',
+        'oil' => 'oil', 'tyre' => 'tyre', 'interior' => 'interior', 'ac-' => 'cooling', 'battery' => 'battery',
+        'full' => 'wrench',
+    ];
+    foreach ($map as $needle => $iconName) {
+        if (str_contains($slug, $needle)) {
+            return $iconName;
+        }
+    }
+    return 'wrench';
 }
 
 /**

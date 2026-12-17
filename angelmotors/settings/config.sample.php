@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * AngelMotors configuration TEMPLATE.
  *
@@ -41,10 +47,10 @@ return [
 
     // Business details used in the top bar, footer, and emails.
     'business' => [
-        'phone'    => '+233 24 000 0000',
-        'email'    => 'info@angelmotors.example',
+        'phone'    => '+233509475154',
+        'email'    => 'info@angelmotors.com',
         'address'  => '7 Halogen St, Madina, Greater Accra, Ghana',
-        'whatsapp' => '233240000000',
+        'whatsapp' => '233509475154',
         'socials'  => [
             'facebook'  => '',
             'instagram' => '',

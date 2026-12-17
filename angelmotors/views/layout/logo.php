@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * AngelMotors logo: swept angel wings + "angelmotors" wordmark (Michroma),
  * with "from Glomasana Royal Ventures" underneath in a display serif

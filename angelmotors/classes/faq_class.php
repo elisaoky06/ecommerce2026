@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Frequently asked questions (FAQ page, managed in Admin -> FAQ).
  * Answers may contain tokens that are filled from settings/config.php.

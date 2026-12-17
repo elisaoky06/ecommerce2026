@@ -1,3 +1,9 @@
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /* ==========================================================================
    Admin look: soft grey canvas, white rounded panels, dark pill buttons.
    Loaded after app.css on admin pages only.
@@ -266,8 +272,3 @@ a.stat:hover { box-shadow: 0 6px 22px rgba(14, 14, 27, .07); transform: translat
 .tech-job__done summary { cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 14px; display: flex; gap: 6px; align-items: center; }
 .tech-job__done form { padding: 0 12px 12px; }
 p.admin__search { margin: 0; display: flex; gap: 8px; align-items: center; font-weight: 600; }
-
-/* Technicians page: "Already has an account?" box */
-details.panel.admin-form { margin-top: 16px; }
-details.panel.admin-form summary { cursor: pointer; color: #4A4D57; }
-details.panel.admin-form[open] summary { margin-bottom: 14px; }

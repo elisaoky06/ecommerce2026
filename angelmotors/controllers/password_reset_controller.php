@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Forgot-password flow: request a link by email, then set a new password.
  */
@@ -67,14 +73,11 @@ final class PasswordResetController
         return [true, []];
     }
 
-    /** Addresses this site is really served from. Reset links are only built for these. */
-    private const TRUSTED_HOSTS = ['169.239.251.102:442', 'localhost', '127.0.0.1'];
-
     /**
      * Full link including scheme and host (needed inside emails).
-     * Uses app.base_url when it is a full address (e.g. https://angelmotors.com). Otherwise the
-     * browser's host is used ONLY if it is one of TRUSTED_HOSTS: trusting any Host header
-     * would let an attacker make reset emails point at their own site.
+     * Live sites must set app.base_url to the full address (e.g. https://angelmotors.com):
+     * trusting the browser's Host header would let an attacker make reset emails
+     * point at their own site. Without it, only localhost links are built.
      */
     public static function absoluteUrl(string $path): string
     {
@@ -82,13 +85,10 @@ final class PasswordResetController
         if (preg_match('#^https?://#', $base)) {
             return rtrim($base, '/') . '/' . ltrim($path, '/');
         }
-        $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
-        $trusted = array_merge(self::TRUSTED_HOSTS, (array) config('app.trusted_hosts', []));
-        if (in_array($host, $trusted, true) || in_array(explode(':', $host)[0], ['localhost', '127.0.0.1'], true)) {
-            return absolute_url($path);
+        if (config('env') === 'production') {
+            error_log('Password reset: set app.base_url to the full https:// address of the site.');
         }
-        error_log('Password reset: unknown host "' . $host . '". Set app.base_url to the full address of the site.');
-        return 'http://' . self::TRUSTED_HOSTS[0] . url($path);
+        return 'http://localhost' . url($path);
     }
 
     private function emailBody(string $firstName, string $link): array
@@ -97,12 +97,11 @@ final class PasswordResetController
         $mins = PasswordReset::LIFETIME_MINUTES;
         $name = e($firstName);
         $safeLink = e($link);
-        $logo = e(self::absoluteUrl('images/email/logo.png'));
         $html = <<<HTML
 <!doctype html><html><body style="margin:0;background:#F4F5F7;font-family:Arial,Helvetica,sans-serif;color:#1F2227">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="520" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;overflow:hidden">
-<tr><td style="padding:24px 28px 18px;border-bottom:3px solid #1F2227"><img src="{$logo}" width="210" alt="{$app}" style="display:block;width:210px;height:auto;border:0"></td></tr>
+<tr><td style="background:#1F2227;padding:22px 28px;font-weight:800;font-size:20px;letter-spacing:.5px;color:#ffffff">ANGEL<span style="color:#E31E24">MOTORS</span></td></tr>
 <tr><td style="padding:28px">
 <p style="margin:0 0 12px;font-size:16px">Hi {$name},</p>
 <p style="margin:0 0 20px;font-size:15px;line-height:1.6">We received a request to reset your {$app} password. Click the button below to choose a new one. This link works once and expires in {$mins} minutes.</p>

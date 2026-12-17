@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../../settings/core.php';
 Auth::requireAdmin();
 
@@ -7,7 +13,6 @@ extract([
     'title'       => 'Technicians',
     'section'     => 'technicians',
     'technicians' => (new User())->technicians(true),
-    'errors'      => take_errors(),
 ]);
 
 view('layout/admin_header', ['title' => $title, 'section' => $section]);
@@ -48,63 +53,16 @@ $act = url('actions/admin_technicians_action.php');
   </section>
 
   <aside class="admin-form-side">
-    <form class="panel admin-form" method="post" action="<?= e($act) ?>" novalidate>
-      <?= csrf_field() ?><input type="hidden" name="op" value="create">
+    <form class="panel admin-form" method="post" action="<?= e($act) ?>">
+      <?= csrf_field() ?><input type="hidden" name="op" value="add">
       <h2 class="h4">Add a technician</h2>
-      <p class="muted small">Create their account here. Give them the password yourself; they log in on the normal login page and go straight to <strong>My jobs</strong>. They also get a welcome email with the login link.</p>
-      <div class="form-row">
-        <div class="field <?= isset($errors['first_name']) ? 'has-error' : '' ?>">
-          <label for="t-first">First name</label>
-          <input id="t-first" name="first_name" required maxlength="60" value="<?= e(old('first_name')) ?>" autocomplete="off">
-          <?= field_error($errors, 'first_name') ?>
-        </div>
-        <div class="field <?= isset($errors['last_name']) ? 'has-error' : '' ?>">
-          <label for="t-last">Last name</label>
-          <input id="t-last" name="last_name" required maxlength="60" value="<?= e(old('last_name')) ?>" autocomplete="off">
-          <?= field_error($errors, 'last_name') ?>
-        </div>
+      <p class="muted small">Ask the technician to <strong>create an account</strong> on the site first (Register). Then enter their email here to give them technician access.</p>
+      <div class="field">
+        <label for="t-email">Their account email</label>
+        <input id="t-email" name="email" type="email" required placeholder="name@example.com">
       </div>
-      <div class="field <?= isset($errors['email']) ? 'has-error' : '' ?>">
-        <label for="t-email">Email</label>
-        <input id="t-email" name="email" type="email" required placeholder="name@example.com" value="<?= e(old('email')) ?>" autocomplete="off">
-        <?= field_error($errors, 'email') ?>
-      </div>
-      <div class="field <?= isset($errors['phone']) ? 'has-error' : '' ?>">
-        <label for="t-phone">Phone</label>
-        <input id="t-phone" name="phone" type="tel" required placeholder="024 123 4567" value="<?= e(old('phone')) ?>" autocomplete="off">
-        <?= field_error($errors, 'phone') ?>
-      </div>
-      <div class="field <?= isset($errors['password']) ? 'has-error' : '' ?>">
-        <label for="password">Password</label>
-        <div class="password-wrap">
-          <input id="password" name="password" type="password" autocomplete="new-password" required maxlength="72">
-          <button type="button" class="password-toggle" aria-label="Show password"><?= icon('eye') ?></button>
-        </div>
-        <p class="hint">At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</p>
-        <?= field_error($errors, 'password') ?>
-      </div>
-      <div class="field <?= isset($errors['password_confirm']) ? 'has-error' : '' ?>">
-        <label for="password_confirm">Confirm password</label>
-        <div class="password-wrap">
-          <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required maxlength="72">
-          <button type="button" class="password-toggle" aria-label="Show password"><?= icon('eye') ?></button>
-        </div>
-        <?= field_error($errors, 'password_confirm') ?>
-      </div>
-      <button class="btn btn--red btn--block" type="submit">Create technician</button>
+      <button class="btn btn--red btn--block" type="submit">Make technician</button>
     </form>
-
-    <details class="panel admin-form">
-      <summary class="small"><strong>Already has an account?</strong> Make it a technician</summary>
-      <form method="post" action="<?= e($act) ?>">
-        <?= csrf_field() ?><input type="hidden" name="op" value="add">
-        <div class="field">
-          <label for="t-existing">Their account email</label>
-          <input id="t-existing" name="email" type="email" required placeholder="name@example.com">
-        </div>
-        <button class="btn btn--light btn--block" type="submit">Make technician</button>
-      </form>
-    </details>
   </aside>
 </div>
 

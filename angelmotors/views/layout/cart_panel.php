@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * The cart, used in two places:
  *   - the slide-in drawer ($variant = 'drawer', loaded by app.js from cart-panel.php)

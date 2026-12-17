@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Categories, brands, vehicle makes and models.
  * op: category_save | category_delete | brand_save | brand_delete | make_save | model_save
@@ -12,7 +18,7 @@ $finish = function (array $errors, string $page, string $okMessage, ?int $id, st
     if ($errors) {
         remember_input($_POST);
         set_errors($errors);
-        flash_errors($errors);
+        flash('error', 'Please fix the highlighted fields.');
         redirect($page . ($id ? "?{$editKey}={$id}" : '?new=' . $editKey) . '#form');
     }
     clear_old_input();

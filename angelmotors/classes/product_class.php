@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Products: catalogue search with filters and vehicle fitment, product detail, stock.
  */
@@ -208,6 +214,11 @@ final class Product extends Model
              ORDER BY (p.category_id = ?) DESC, p.is_featured DESC, p.id LIMIT {$limit}",
             [(int) $product['id'], (int) $product['category_id'], $parentId, $parentId, (int) $product['category_id']]
         );
+    }
+
+    public function countActive(): int
+    {
+        return (int) $this->run('SELECT COUNT(*) FROM am_products WHERE is_active = 1')->fetchColumn();
     }
 
     public function countLowStock(): int

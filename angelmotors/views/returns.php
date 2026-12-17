@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../settings/core.php';
 
 // Policy terms come from config so the business can set its own numbers:
@@ -75,7 +81,7 @@ $sections = [
         <dt>Wrong or faulty</dt><dd>Exchange or full refund</dd>
         <dt>Refund time</dt><dd><?= $terms['refund_days'] ?> working days</dd>
       </dl>
-      <?php if ($phone): ?><a class="btn btn--dark btn--block" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= icon('phone') ?> <?= e($phone) ?></a><?php endif; ?>
+      <?php if ($phone): ?><a class="btn btn--dark btn--block" href="https://wa.me/<?= e(preg_replace('/\D/', '', $phone)) ?>" target="_blank" rel="noopener"><?= icon('phone') ?> <?= e($phone) ?></a><?php endif; ?>
       <a class="btn btn--outline btn--block" href="<?= e(url('views/contact.php#message')) ?>">Start a return</a>
     </aside>
     <div class="policy__body">

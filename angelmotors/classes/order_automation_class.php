@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Moves paid orders along without staff clicking anything.
  *
@@ -49,7 +55,7 @@ final class OrderAutomation
         if (!config('orders.auto_dispatch', true)) {
             return;
         }
-        $stamp = storage_dir('cache') . '/order-automation.lock';
+        $stamp = APP_ROOT . '/storage/cache/order-automation.lock';
         if (is_file($stamp) && time() - (int) filemtime($stamp) < 60) {
             return;
         }

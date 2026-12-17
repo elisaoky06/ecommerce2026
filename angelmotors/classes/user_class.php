@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Users (customers and admins).
  */
@@ -25,21 +31,10 @@ final class User extends Model
     /** Always creates a customer. Admins are promoted in the database, never through a form. */
     public function createCustomer(string $firstName, string $lastName, string $email, ?string $phone, string $password): int
     {
-        return $this->insertUser($firstName, $lastName, $email, $phone, $password, 'customer');
-    }
-
-    /** Admin creates a technician account directly (Admin > Technicians). */
-    public function createTechnician(string $firstName, string $lastName, string $email, ?string $phone, string $password): int
-    {
-        return $this->insertUser($firstName, $lastName, $email, $phone, $password, 'technician');
-    }
-
-    private function insertUser(string $firstName, string $lastName, string $email, ?string $phone, string $password, string $role): int
-    {
         $this->run(
             'INSERT INTO am_users (first_name, last_name, email, phone, password_hash, role)
-             VALUES (?, ?, ?, ?, ?, ?)',
-            [$firstName, $lastName, strtolower(trim($email)), $phone, password_hash($password, PASSWORD_DEFAULT), $role]
+             VALUES (?, ?, ?, ?, ?, \'customer\')',
+            [$firstName, $lastName, strtolower(trim($email)), $phone, password_hash($password, PASSWORD_DEFAULT)]
         );
         return $this->lastId();
     }
@@ -89,6 +84,11 @@ final class User extends Model
     public function setActive(int $id, bool $active): void
     {
         $this->run("UPDATE am_users SET is_active = ? WHERE id = ? AND role = 'customer'", [$active ? 1 : 0, $id]);
+    }
+
+    public function countCustomers(): int
+    {
+        return (int) $this->run("SELECT COUNT(*) FROM am_users WHERE role = 'customer'")->fetchColumn();
     }
 
     // ---------------- Technicians ----------------

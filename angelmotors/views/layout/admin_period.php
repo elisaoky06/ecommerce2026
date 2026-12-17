@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Date-range picker for admin report pages. Variables: $period (AdminStats::period), $action (page path),
  * $custom (bool, show from/to dates), $keep (extra query params to keep).

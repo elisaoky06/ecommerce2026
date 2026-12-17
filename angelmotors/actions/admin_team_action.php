@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * op: save (create/update a profile, optional photo upload) | delete
  */
@@ -58,7 +64,7 @@ if ($photoFile && ($photoFile['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_
 if ($v->fails()) {
     remember_input($_POST);
     set_errors($v->errors());
-    flash_errors($v->errors());
+    flash('error', 'Please fix the highlighted fields.');
     redirect('views/admin/admin_team.php?' . ($id ? 'edit=' . $id : 'new=1') . '#form');
 }
 

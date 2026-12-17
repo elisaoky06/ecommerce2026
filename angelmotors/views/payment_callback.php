@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /** Paystack sends the customer back here after paying (?reference=...). */
 require_once __DIR__ . '/../settings/core.php';
 Auth::requireLogin();
@@ -14,9 +20,5 @@ if (!$order) {
     flash('error', $result['message']);
     redirect('views/my_orders.php');
 }
-// Paid: show the customer their invoice straight away (it has a "Track my order" button).
-if ($result['status'] === 'paid') {
-    redirect('views/invoice.php?n=' . rawurlencode($order['order_number']) . '&paid=1');
-}
-flash(['pending' => 'info'][$result['status']] ?? 'error', $result['message']);
+flash(['paid' => 'success', 'pending' => 'info'][$result['status']] ?? 'error', $result['message']);
 redirect('views/order.php?n=' . rawurlencode($order['order_number']));

@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Technician job actions. op: accept | decline | start | complete
  * POST only, CSRF checked, technician role only, and only on their own (or open) jobs.

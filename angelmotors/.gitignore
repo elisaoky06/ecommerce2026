@@ -1,21 +1,20 @@
-# Secrets
+# Secrets: never commit
 settings/config.php
-.env
+settings/db_cred.php
 
-# Runtime data
-storage/logs/*
-!storage/logs/.gitkeep
-uploads/products/*
-!uploads/products/.gitkeep
+# Runtime files (keep the folders via .gitkeep / .htaccess)
+storage/**
+!storage/.htaccess
+!storage/*/
+!storage/*/.gitkeep
+uploads/**
+!uploads/.htaccess
+!uploads/*/
+!uploads/*/.gitkeep
+*.log
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Login throttle / cache files
-storage/cache/
-uploads/team/*
-!uploads/team/.gitkeep
-storage/mail/

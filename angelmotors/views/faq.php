@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../settings/core.php';
 
 $groups = (new Faq())->grouped();
@@ -29,6 +35,19 @@ $icons = [
 $anchor = fn (string $cat) => 'faq-' . slugify($cat);
 $phone = (string) config('business.phone', '');
 $whatsapp = preg_replace('/\D/', '', (string) config('business.whatsapp', ''));
+$email = (string) config('business.email', '');
+// Escape an answer, then turn the business phone and email into WhatsApp / mail links.
+$answerHtml = function (string $text) use ($phone, $email): string {
+    $html = nl2br(e($text));
+    $links = [];
+    if ($phone !== '') {
+        $links[e($phone)] = '<a href="https://wa.me/' . e(preg_replace('/\D/', '', $phone)) . '" target="_blank" rel="noopener">' . e($phone) . '</a>';
+    }
+    if ($email !== '') {
+        $links[e($email)] = '<a href="mailto:' . e($email) . '">' . e($email) . '</a>';
+    }
+    return strtr($html, $links);
+};
 $total = array_sum(array_map('count', $groups));
 ?>
 <script type="application/ld+json"><?= json_for_script($schema) ?></script>
@@ -65,7 +84,7 @@ $total = array_sum(array_map('count', $groups));
           <?php foreach ($items as $i => $f): ?>
             <details class="faq-item" data-faq-item <?= $i === 0 && $cat === array_key_first($groups) ? 'open' : '' ?>>
               <summary><?= e($f['question']) ?><span class="faq-item__toggle" aria-hidden="true"></span></summary>
-              <div class="faq-item__answer"><p><?= nl2br(e($f['answer'])) ?></p></div>
+              <div class="faq-item__answer"><p><?= $answerHtml($f['answer']) ?></p></div>
             </details>
           <?php endforeach; ?>
         </section>
@@ -84,7 +103,7 @@ $total = array_sum(array_map('count', $groups));
           <p>Our team is happy to check a part, a price or a booking for you.</p>
         </div>
         <div class="faq-help__actions">
-          <?php if ($phone): ?><a class="btn btn--red" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= icon('phone') ?> Call <?= e($phone) ?></a><?php endif; ?>
+          <?php if ($phone): ?><a class="btn btn--red" href="https://wa.me/<?= e(preg_replace('/\D/', '', $phone)) ?>" target="_blank" rel="noopener"><?= icon('phone') ?> Call <?= e($phone) ?></a><?php endif; ?>
           <?php if ($whatsapp): ?><a class="btn btn--outline-light" href="https://wa.me/<?= e($whatsapp) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> WhatsApp</a><?php endif; ?>
           <a class="btn btn--outline-light" href="<?= e(url('views/contact.php#message')) ?>"><?= icon('mail') ?> Send a message</a>
         </div>

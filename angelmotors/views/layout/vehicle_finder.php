@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Make -> model -> year selector. Submits to shop.php.
  * Variables: $finder (VehicleCatalog::finderData), $vehicle (current or null), $variant ('hero' | 'sidebar')

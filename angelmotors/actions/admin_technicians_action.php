@@ -1,43 +1,17 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
- * op: create (new technician account from scratch)
- *     add    (turn an existing customer account into a technician, by email)
- *     remove (back to customer)
+ * op: add (turn a customer account into a technician, by email) | remove (back to customer)
  */
 require_once __DIR__ . '/../settings/admin_guard.php';
 
 $users = new User();
 $back = 'views/admin/admin_technicians.php';
-
-if ($op === 'create') {
-    $v = new Validator($_POST);
-    $v->required('first_name', 'First name')->length('first_name', 'First name', 2, 60)->name('first_name', 'First name')
-      ->required('last_name', 'Last name')->length('last_name', 'Last name', 2, 60)->name('last_name', 'Last name')
-      ->required('email', 'Email')->email('email')
-      ->required('phone', 'Phone')->ghanaPhone('phone')
-      ->required('password', 'Password')->password('password')
-      ->required('password_confirm', 'Password confirmation')
-      ->matches('password_confirm', 'password', 'Passwords do not match.');
-    if (!isset($v->errors()['email']) && $users->emailExists($v->value('email'))) {
-        $v->add('email', 'An account already uses this email. Use "Already has an account?" below to make it a technician.');
-    }
-    if ($v->fails()) {
-        remember_input($_POST);
-        set_errors($v->errors());
-        redirect($back);
-    }
-    clear_old_input();
-
-    $first = $v->value('first_name');
-    $email = strtolower($v->value('email'));
-    $users->createTechnician($first, $v->value('last_name'), $email, Validator::normalisePhone($v->value('phone')), $v->value('password'));
-
-    // Welcome email with the login link. The password is never emailed: the admin gives it to them.
-    WelcomeMail::send($email, $first, 'technician');
-
-    flash('success', "{$first} " . $v->value('last_name') . " is set up as a technician. Give them their password; they log in at the normal login page.");
-    redirect($back);
-}
 
 if ($op === 'add') {
     $email = strtolower(input_str($_POST, 'email'));

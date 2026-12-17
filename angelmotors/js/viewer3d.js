@@ -1,3 +1,9 @@
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /* AngelMotors part viewer (real material only).
    <div data-viewer3d [data-spin='["f1.jpg", ...]'] [data-src="scan.glb"]>
    360° photo spin of the actual part, or an uploaded 3D scan (.glb). three.js is only

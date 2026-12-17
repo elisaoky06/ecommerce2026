@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../settings/admin_guard.php';
 
 $products   = new Product();
@@ -22,7 +28,7 @@ switch ($op) {
         if ($errors) {
             remember_input($_POST);
             set_errors($errors);
-            flash_errors($errors);
+            flash('error', 'Please fix the highlighted fields.');
             redirect($id ? $editUrl($id) : 'views/admin/admin_product_form.php' . (input_int($_POST, 'fit_model') ? '?fit_model=' . input_int($_POST, 'fit_model') : ''));
         }
         clear_old_input();

@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../settings/core.php';
 Auth::requireLogin();
 
@@ -93,8 +99,7 @@ $canCancel = in_array($booking['status'], ['pending', 'confirmed'], true);
             <?php $tech = $booking['technician_id'] ? (new User())->findById((int) $booking['technician_id']) : null; ?>
             <dt>Technician</dt><dd><?= $tech ? e($tech['first_name'] . ' ' . $tech['last_name']) . ($booking['status'] === 'pending' ? ' <span class="muted">(waiting to confirm)</span>' : '') : '<span class="muted">Assigned when confirmed</span>' ?></dd>
             <?php if ($booking['payment_status'] === 'paid'): ?>
-              <dt>Paid</dt><dd><strong><?= e(money($booking['amount_paid'])) ?></strong> <span class="muted">(<?= e(ucwords(str_replace('_', ' ', (string) $booking['payment_method']))) ?>)</span>
-                <br><a class="btn btn--dark btn--sm" style="margin-top:8px" href="<?= e(url('views/receipt.php?ref=' . rawurlencode($booking['booking_ref']))) ?>">View receipt</a></dd>
+              <dt>Paid</dt><dd><strong><?= e(money($booking['amount_paid'])) ?></strong> <span class="muted">(<?= e(ucwords(str_replace('_', ' ', (string) $booking['payment_method']))) ?>)</span></dd>
             <?php else: ?>
               <dt>Price</dt><dd><?= $booking['quoted_price'] !== null ? '<strong>' . e(money($booking['quoted_price'])) . '</strong> (quoted)' : ($booking['price_from'] !== null ? 'From ' . e(money($booking['price_from'])) : 'Quote on inspection') ?></dd>
             <?php endif; ?>

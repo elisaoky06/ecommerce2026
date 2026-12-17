@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * op: save | delete
  */
@@ -31,7 +37,7 @@ if (!in_array(input_str($_POST, 'category'), Faq::CATEGORIES, true)) {
 if ($v->fails()) {
     remember_input($_POST);
     set_errors($v->errors());
-    flash_errors($v->errors());
+    flash('error', 'Please fix the highlighted fields.');
     redirect('views/admin/admin_faqs.php?' . ($id ? 'edit=' . $id : 'new=1') . '#form');
 }
 

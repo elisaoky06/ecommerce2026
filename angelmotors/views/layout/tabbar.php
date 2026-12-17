@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * App-style bottom tab bar (phones and small tablets only, see CSS).
  * Highlights the current section from the page's $nav key or the script name.

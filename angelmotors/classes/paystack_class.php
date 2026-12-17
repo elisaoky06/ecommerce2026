@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Minimal Paystack client (https://paystack.com/docs/api/).
  *
@@ -16,6 +22,12 @@ final class Paystack
     {
         $key = (string) config('paystack.secret_key', '');
         return (bool) preg_match('/^sk_(test|live)_[A-Za-z0-9]{20,}$/', $key) && !str_contains($key, 'xxxx');
+    }
+
+    /** True when using test keys (no real money moves). */
+    public static function testMode(): bool
+    {
+        return str_starts_with((string) config('paystack.secret_key', ''), 'sk_test_');
     }
 
     /**

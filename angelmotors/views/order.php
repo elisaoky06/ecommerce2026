@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../settings/core.php';
 Auth::requireLogin();
 
@@ -98,7 +104,6 @@ $cancelled = $order['status'] === 'cancelled';
           <div class="panel__head"><h2 class="h4">Payment</h2><?= status_badge($order['payment_status']) ?></div>
           <?php if ($order['payment_status'] === 'paid'): ?>
             <p class="muted small">Paid<?= $order['payment_method'] === 'online' ? ' online' : '' ?>. Thank you! Your invoice was sent to <?= e($order['contact_email']) ?>.</p>
-            <p><a class="btn btn--dark btn--sm" href="<?= e(url('views/invoice.php?n=' . rawurlencode($order['order_number']))) ?>">View invoice</a></p>
             <?php
               // Paid orders move on automatically at the next dispatch time.
               $paidAt = null;
@@ -116,6 +121,7 @@ $cancelled = $order['status'] === 'cancelled';
               <?= csrf_field() ?><input type="hidden" name="n" value="<?= e($order['order_number']) ?>">
               <button class="btn btn--dark btn--block" type="submit"><?= icon('momo') ?> Pay <?= e(money($order['total'])) ?> now</button>
             </form>
+            <?php if (Paystack::testMode()): ?><p class="hint"><b class="test-pill">Test mode</b> No real money is taken.</p><?php endif; ?>
           <?php else: ?>
             <p class="muted small">Pay with Mobile Money or cash when you <?= $isDelivery ? 'receive your order' : 'collect your order' ?>.</p>
           <?php endif; ?>

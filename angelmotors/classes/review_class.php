@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Product reviews. Only customers who received a part (completed order) can review it,
  * once per part; they can edit their review later. Staff can hide or delete reviews.

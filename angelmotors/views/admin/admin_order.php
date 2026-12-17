@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../../settings/core.php';
 Auth::requireAdmin();
 
@@ -55,7 +61,7 @@ view('layout/admin_header', ['title' => $title, 'section' => $section, 'maps' =>
     </section>
 
     <section class="panel">
-      <div class="panel__head"><h2 class="h4">Payments</h2><span class="muted small"><?= $order['payment_method'] === 'online' ? 'Chose: pay online' : 'Chose: pay on collection' ?></span> <?= status_badge($order['payment_status']) ?><?php if ($order['payment_status'] === 'paid'): ?> <a class="btn btn--xs btn--light" href="<?= e(url('views/invoice.php?id=' . (int) $order['id'])) ?>" target="_blank" rel="noopener">View invoice</a><?php endif; ?></div>
+      <div class="panel__head"><h2 class="h4">Payments</h2><span class="muted small"><?= $order['payment_method'] === 'online' ? 'Chose: pay online' : 'Chose: pay on collection' ?></span> <?= status_badge($order['payment_status']) ?></div>
       <?php if (!$payments): ?>
         <p class="muted small">No payment attempts recorded.</p>
       <?php else: ?>

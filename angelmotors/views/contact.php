@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 require_once __DIR__ . '/../settings/core.php';
 
 // Data for the page below.
@@ -38,7 +44,7 @@ $err = fn (string $k) => isset($errors[$k]) ? 'has-error' : '';
         <p class="contact-hours">Monday – Saturday | 8:00 am – 5:00 pm · Sunday closed</p>
 
         <?php if ($phone): ?>
-          <a class="contact-line" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?> <?= icon('arrow-right') ?></a>
+          <a class="contact-line" href="https://wa.me/<?= e(preg_replace('/\D/', '', $phone)) ?>" target="_blank" rel="noopener"><?= e($phone) ?> <?= icon('arrow-right') ?></a>
         <?php endif; ?>
         <?php if ($email): ?>
           <a class="contact-line" href="mailto:<?= e($email) ?>"><?= e($email) ?> <?= icon('arrow-right') ?></a>

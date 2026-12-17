@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Sends email. Pick a driver in config.php:
  *
@@ -46,7 +52,6 @@ final class Mailer
                 $mail->Host = (string) ($smtp['host'] ?? 'localhost');
                 $mail->Port = (int) ($smtp['port'] ?? 465);
                 $mail->Timeout = (int) ($smtp['timeout'] ?? 10);
-                $mail->getSMTPInstance()->Timelimit = 20; // never let a mail problem freeze the page for minutes
                 $username = (string) ($smtp['username'] ?? '');
                 if ($username !== '') {
                     $mail->SMTPAuth = true;
@@ -67,12 +72,7 @@ final class Mailer
             }
 
             $mail->setFrom($fromEmail, $fromName);
-            // Replies go to the shop email, unless that is still a placeholder (then to the sender).
-            $replyTo = (string) config('business.email', '');
-            if ($replyTo === '' || preg_match('/\.(example|test|invalid|localhost)$/i', $replyTo)) {
-                $replyTo = $fromEmail;
-            }
-            $mail->addReplyTo($replyTo, $fromName);
+            $mail->addReplyTo((string) config('business.email', $fromEmail), $fromName);
             $mail->addAddress($to);
             $mail->isHTML(true);
             $mail->Subject = $subject;
@@ -94,7 +94,10 @@ final class Mailer
     /** Log driver: write the email to storage/mail/ for local testing. */
     private static function log(string $to, string $subject, string $html): bool
     {
-        $dir = storage_dir('mail');
+        $dir = APP_ROOT . '/storage/mail';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
         $file = $dir . '/' . date('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.html';
         $saved = "<!-- To: {$to} | Subject: {$subject} -->\n" . $html;
         return @file_put_contents($file, $saved) !== false;

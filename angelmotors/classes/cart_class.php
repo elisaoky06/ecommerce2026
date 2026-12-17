@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * Shopping cart. Rows belong to a logged-in user (user_id) or, for guests,
  * to a random key kept in the session (session_key). When a guest logs in

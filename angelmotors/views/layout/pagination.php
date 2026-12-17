@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /** Variables: $page, $pages, $state (query params without page), $path (default shop.php) */
 if ($pages <= 1) {
     return;

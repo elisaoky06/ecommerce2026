@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI Declaration
+ * AI Usage: 30%
+ * Reason: I understood the core concepts from the labs. AI was used to
+ * help implement them correctly and efficiently.
+ */
 /**
  * "Forgot password" tokens. The raw token only ever exists in the email link;
  * the database stores its SHA-256 hash. Tokens expire after 60 minutes and
